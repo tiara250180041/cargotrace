@@ -1,0 +1,257 @@
+<?php
+
+namespace Database\Seeders;
+
+use App\Enums\ExceptionStatus;
+use App\Enums\ExceptionType;
+use App\Enums\Severity;
+use App\Enums\ShipmentStatus;
+use App\Enums\UserRole;
+use App\Models\Carrier;
+use App\Models\Location;
+use App\Models\Shipment;
+use App\Models\ShipmentException;
+use App\Models\TrackingEvent;
+use App\Models\User;
+use App\Models\UserNotification;
+use App\Services\EtaService;
+use Illuminate\Database\Seeder;
+use Illuminate\Support\Carbon;
+
+/**
+ * Synthetic but consistent demo data (documented in README -> "Demo data").
+ *
+ * Scenario (example "Group A"): container freight Southeast Asia -> Europe via Colombo and Suez.
+ * Carrier names and companies are fictional. Re-running the seeder is safe on a fresh database
+ * (use `php artisan migrate:fresh --seed`).
+ */
+class DemoSeeder extends Seeder
+{
+    /** Sea route waypoints between SEA origins and EU destinations (shared by all shipments). */
+    private const WAYPOINTS = [
+        ['Colombo Port', 'Colombo', 'Sri Lanka', 6.9500, 79.8500],
+        ['Suez Canal (Port Said)', 'Port Said', 'Egypt', 31.2600, 32.3000],
+        ['Piraeus Port', 'Piraeus', 'Greece', 37.9400, 23.6400],
+    ];
+
+    public function run(): void
+    {
+        mt_srand(2026); // deterministic demo data
+
+        // ---- Users (password for every demo account: "password") ----
+        $admin = $this->user('Ayu Administrator', 'admin@cargotrace.test', UserRole::ADMIN);
+        $operator = $this->user('Oka Operator', 'operator@cargotrace.test', UserRole::OPERATOR);
+        $this->user('Olivia Operator', 'operator2@cargotrace.test', UserRole::OPERATOR);
+
+        $customers = collect([
+            ['Chandra Customer', 'customer@cargotrace.test', 'Nusantara Textiles'],
+            ['Dewi Santoso', 'dewi@cargotrace.test', 'Borneo Furniture Co.'],
+            ['Eko Prasetyo', 'eko@cargotrace.test', 'Java Coffee Traders'],
+            ['Fiona Tan', 'fiona@cargotrace.test', 'Lion City Electronics'],
+        ])->map(fn ($c) => $this->user($c[0], $c[1], UserRole::CUSTOMER, $c[2]));
+
+        // ---- Carriers (fictional) ----
+        $carriers = collect([
+            ['OceanLink Freight', 'OCEAN', 'ops@oceanlink.example'],
+            ['AsiaEuro Express', 'AEEX', 'desk@asiaeuro.example'],
+            ['Nordic Cargo Lines', 'NORD', 'support@nordiccargo.example'],
+        ])->map(fn ($c) => Carrier::firstOrCreate(['code' => $c[1]], ['name' => $c[0], 'contact_email' => $c[2], 'is_active' => true]));
+
+        // ---- Locations ----
+        $origins = collect([
+            ['Port of Singapore', 'Singapore', 'Singapore', 1.2644, 103.8223],
+            ['Tanjung Priok Port', 'Jakarta', 'Indonesia', -6.1020, 106.8800],
+            ['Port Klang', 'Klang', 'Malaysia', 3.0000, 101.3900],
+            ['Laem Chabang Port', 'Chonburi', 'Thailand', 13.0830, 100.8830],
+        ])->map(fn ($l) => $this->location($l));
+
+        $destinations = collect([
+            ['Port of Rotterdam', 'Rotterdam', 'Netherlands', 51.9490, 4.1420],
+            ['Port of Hamburg', 'Hamburg', 'Germany', 53.5460, 9.9660],
+            ['Port of Antwerp', 'Antwerp', 'Belgium', 51.2600, 4.3600],
+        ])->map(fn ($l) => $this->location($l));
+
+        $waypoints = collect(self::WAYPOINTS)->map(fn ($l) => $this->location(array_merge([$l[0], $l[1], $l[2]], [$l[3], $l[4]])));
+
+        $eta = app(EtaService::class);
+        $now = now();
+
+        // Plan: status => how many shipments
+        $plan = [
+            ShipmentStatus::CREATED->value => 3, ShipmentStatus::BOOKED->value => 3, ShipmentStatus::PICKED_UP->value => 3,
+            ShipmentStatus::IN_TRANSIT->value => 12, ShipmentStatus::DELIVERED->value => 8, ShipmentStatus::CANCELLED->value => 1,
+        ];
+
+        $n = 0;
+        foreach ($plan as $statusValue => $count) {
+            for ($k = 0; $k < $count; $k++) {
+                $n++;
+                $status = ShipmentStatus::from($statusValue);
+                $origin = $origins[$n % $origins->count()];
+                $destination = $destinations[$n % $destinations->count()];
+                $transitDays = 21;
+
+                $departure = match ($status) {
+                    ShipmentStatus::CREATED => $now->copy()->addDays(6 + $k),
+                    ShipmentStatus::BOOKED => $now->copy()->addDays(3 + $k),
+                    ShipmentStatus::PICKED_UP => $now->copy()->addHours(2)->subHours(6 + $k),
+                    ShipmentStatus::IN_TRANSIT => $now->copy()->subDays(3 + $k),
+                    ShipmentStatus::DELIVERED => $now->copy()->subDays(26 + $k * 2),
+                    ShipmentStatus::CANCELLED => $now->copy()->addDays(10),
+                };
+                $expectedArrival = $departure->copy()->addDays($transitDays);
+
+                $shipment = new Shipment([
+                    'reference_number' => 'PO-'.(7000 + $n),
+                    'customer_id' => $customers[$n % $customers->count()]->id,
+                    'carrier_id' => $carriers[$n % $carriers->count()]->id,
+                    'origin_id' => $origin->id,
+                    'destination_id' => $destination->id,
+                    'cargo_type' => ['CONTAINER', 'GENERAL', 'REFRIGERATED', 'FRAGILE'][$n % 4],
+                    'weight_kg' => 4000 + ($n * 733 % 9000),
+                    'volume_cbm' => 20 + ($n * 7 % 40),
+                    'expected_departure_at' => $departure,
+                    'expected_arrival_at' => $expectedArrival,
+                ]);
+                $shipment->shipment_number = sprintf('SHP-%s-%06d', $now->format('Y'), $n);
+                $shipment->current_status = $status;
+                $shipment->created_by = $operator->id;
+
+                // ETA: some in-transit shipments are running late (hours late: 3, 8, 20, 30, 55 ...)
+                if ($status === ShipmentStatus::IN_TRANSIT || $status === ShipmentStatus::PICKED_UP) {
+                    $late = [0, 0, 3, 8, 0, 20, 30, 0, 55, 5, 0, 14][$k % 12];
+                    $shipment->estimated_arrival_at = $expectedArrival->copy()->addHours($late);
+                }
+                if ($status === ShipmentStatus::DELIVERED) {
+                    $shipment->actual_arrival_at = $expectedArrival->copy()->addHours([-10, 2, 0, 30, -4, 9, 0, 40][$k % 8]);
+                }
+                $shipment->save();
+                $eta->apply($shipment, $now);
+                $shipment->save();
+
+                $shipment->items()->createMany([
+                    ['description' => 'Palletised goods', 'quantity' => 10 + $k, 'weight_kg' => 1200],
+                    ['description' => 'Packaging materials', 'quantity' => 4, 'weight_kg' => 300],
+                ]);
+
+                $this->events($shipment, $status, $origin, $waypoints, $destination, $departure, $transitDays, $operator, $now);
+            }
+        }
+
+        // ---- Exceptions ----
+        $inTransit = Shipment::where('current_status', ShipmentStatus::IN_TRANSIT->value)->orderBy('id')->get();
+        $cases = [
+            [0, ExceptionType::CUSTOMS_HOLD, Severity::HIGH, ExceptionStatus::OPEN, 'Customs requested additional documents.'],
+            [1, ExceptionType::WEATHER_DELAY, Severity::MEDIUM, ExceptionStatus::INVESTIGATING, 'Storm in the Gulf of Aden; vessel slowing down.'],
+            [2, ExceptionType::PORT_CONGESTION, Severity::LOW, ExceptionStatus::RESOLVED, 'Queue at Colombo, berth assigned.'],
+            [3, ExceptionType::DOCUMENTATION_ISSUE, Severity::MEDIUM, ExceptionStatus::RESOLVED, 'Missing certificate of origin; supplied by customer.'],
+            [4, ExceptionType::CUSTOMS_HOLD, Severity::MEDIUM, ExceptionStatus::OPEN, 'Random inspection.'],
+            [5, ExceptionType::DAMAGED, Severity::HIGH, ExceptionStatus::INVESTIGATING, 'Two pallets reported damaged.'],
+        ];
+        foreach ($cases as [$idx, $type, $severity, $status, $description]) {
+            $shipment = $inTransit[$idx] ?? null;
+            if (! $shipment) {
+                continue;
+            }
+            $detected = $now->copy()->subDays(2)->subHours($idx);
+            ShipmentException::create([
+                'shipment_id' => $shipment->id,
+                'type' => $type, 'severity' => $severity, 'status' => $status,
+                'description' => $description,
+                'resolution_note' => $status === ExceptionStatus::RESOLVED ? 'Resolved with carrier.' : null,
+                'detected_at' => $detected,
+                'resolved_at' => $status === ExceptionStatus::RESOLVED ? $detected->copy()->addHours(7 + $idx * 5) : null,
+                'reported_by' => $operator->id,
+                'resolved_by' => $status === ExceptionStatus::RESOLVED ? $operator->id : null,
+            ]);
+            TrackingEvent::create([
+                'shipment_id' => $shipment->id, 'user_id' => $operator->id,
+                'event_type' => TrackingEvent::TYPE_EXCEPTION, 'status' => $shipment->current_status,
+                'occurred_at' => $detected, 'description' => "Exception raised: {$type->label()} ({$severity->value}).",
+                'is_exception' => true,
+            ]);
+            UserNotification::create([
+                'user_id' => $shipment->customer_id, 'shipment_id' => $shipment->id, 'type' => 'exception_opened',
+                'title' => 'Exception on your shipment', 'message' => "{$type->label()} reported on shipment {$shipment->shipment_number}.",
+            ]);
+        }
+
+        // Notifications for delayed shipments
+        Shipment::where('is_delayed', true)->whereNotIn('current_status', ['DELIVERED', 'CANCELLED'])->limit(4)->get()
+            ->each(fn ($s) => UserNotification::create([
+                'user_id' => $s->customer_id, 'shipment_id' => $s->id, 'type' => 'shipment_delayed',
+                'title' => 'Shipment delayed', 'message' => "Shipment {$s->shipment_number} is delayed by ".EtaService::formatDuration($s->delay_minutes).'.',
+            ]));
+
+        $admin->appNotifications()->create(['type' => 'info', 'title' => 'Welcome to CargoTrace', 'message' => 'Demo data has been seeded.']);
+    }
+
+    private function user(string $name, string $email, UserRole $role, ?string $company = null): User
+    {
+        $user = User::firstOrNew(['email' => $email]);
+        $user->forceFill(['name' => $name, 'role' => $role, 'company' => $company, 'is_active' => true]);
+        $user->password = 'password';
+        $user->save();
+
+        return $user;
+    }
+
+    /** @param  array{0:string,1:string,2:string,3:float,4:float}  $l */
+    private function location(array $l): Location
+    {
+        return Location::firstOrCreate(
+            ['name' => $l[0], 'city' => $l[1], 'country' => $l[2]],
+            ['type' => 'PORT', 'latitude' => $l[3], 'longitude' => $l[4]]
+        );
+    }
+
+    private function events(
+        Shipment $shipment, ShipmentStatus $status, Location $origin, $waypoints, Location $destination,
+        Carbon $departure, int $transitDays, User $operator, Carbon $now
+    ): void {
+        $add = function (ShipmentStatus $s, Carbon $at, ?Location $loc, string $text, string $type = TrackingEvent::TYPE_STATUS_CHANGE) use ($shipment, $operator, $now) {
+            if ($at->greaterThan($now)) {
+                return;
+            }
+            TrackingEvent::create([
+                'shipment_id' => $shipment->id, 'location_id' => $loc?->id, 'user_id' => $operator->id,
+                'event_type' => $type, 'status' => $s, 'occurred_at' => $at,
+                'latitude' => $loc?->latitude, 'longitude' => $loc?->longitude, 'description' => $text,
+            ]);
+        };
+
+        $created = $departure->copy()->subDays(8)->min($now->copy()->subHour());
+        $add(ShipmentStatus::CREATED, $created, $origin, 'Shipment created.');
+
+        if ($status === ShipmentStatus::CREATED) {
+            return;
+        }
+        if ($status === ShipmentStatus::CANCELLED) {
+            $add(ShipmentStatus::CANCELLED, $created->copy()->addHours(5), $origin, 'Cancelled by customer request.');
+
+            return;
+        }
+
+        $add(ShipmentStatus::BOOKED, $created->copy()->addHours(12), $origin, 'Booked with carrier.');
+        if ($status === ShipmentStatus::BOOKED) {
+            return;
+        }
+
+        $add(ShipmentStatus::PICKED_UP, $departure->copy()->subHours(1), $origin, 'Cargo picked up and gated in.');
+        if ($status === ShipmentStatus::PICKED_UP) {
+            return;
+        }
+
+        // Vessel departs, then position updates at each waypoint.
+        $add(ShipmentStatus::IN_TRANSIT, $departure, $origin, 'Vessel departed.');
+        $stops = $waypoints->all();
+        foreach ($stops as $i => $stop) {
+            $at = $departure->copy()->addHours((int) round(($i + 1) / (count($stops) + 1) * $transitDays * 24));
+            $add(ShipmentStatus::IN_TRANSIT, $at, $stop, "Passed {$stop->name}.", TrackingEvent::TYPE_LOCATION_UPDATE);
+        }
+
+        if ($status === ShipmentStatus::DELIVERED && $shipment->actual_arrival_at) {
+            $add(ShipmentStatus::DELIVERED, $shipment->actual_arrival_at, $destination, 'Delivered to consignee.');
+        }
+    }
+}

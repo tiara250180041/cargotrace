@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reports - CargoTrace</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f4f6f9;
+            display: flex;
+        }
+
+        .sidebar {
+            width: 250px;
+            min-height: 100vh;
+            background: #0879b9;
+            color: white;
+            padding: 25px 15px;
+        }
+
+        .sidebar h2 {
+            margin-bottom: 35px;
+        }
+
+        .sidebar a {
+            display: block;
+            color: white;
+            text-decoration: none;
+            padding: 14px;
+            margin-bottom: 8px;
+            border-radius: 8px;
+        }
+
+        .sidebar a:hover,
+        .sidebar a.active {
+            background: #00a6d6;
+        }
+
+        .content {
+            flex: 1;
+            padding: 35px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #243b5a;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px #ddd;
+        }
+
+        .card h3 {
+            color: #777;
+            margin-bottom: 15px;
+        }
+
+        .card h2 {
+            color: #0879b9;
+            font-size: 30px;
+        }
+
+        .table-box {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px #ddd;
+        }
+
+        .table-box h2 {
+            margin-bottom: 20px;
+            color: #243b5a;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        th {
+            background: #edf2f7;
+        }
+
+        .status {
+            color: green;
+            font-weight: bold;
+        }
+
+        @media (max-width: 750px) {
+            .sidebar {
+                width: 160px;
+            }
+
+            .cards {
+                grid-template-columns: 1fr;
+            }
+
+            .content {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="sidebar">
+    <h2>📦 CargoTrace</h2>
+
+    <a href="/">🏠 Dashboard</a>
+    <a href="/shipments">📦 Shipments</a>
+    <a href="/tracking">📍 Tracking</a>
+    <a href="/exceptions">⚠️ Exceptions</a>
+    <a href="/carriers">🚚 Carriers</a>
+    <a href="/reports" class="active">📊 Reports</a>
+</div>
+
+<div class="content">
+
+    <div class="header">
+        <div>
+            <h1>Reports</h1>
+            <p>Laporan dan ringkasan aktivitas pengiriman barang.</p>
+        </div>
+
+        <b>Welcome, Admin</b>
+    </div>
+
+    <div class="cards">
+
+        <div class="card">
+            <h3>Total Pengiriman</h3>
+            <h2>120</h2>
+        </div>
+
+        <div class="card">
+            <h3>Pengiriman Berhasil</h3>
+            <h2>95</h2>
+        </div>
+
+        <div class="card">
+            <h3>Pengiriman Pending</h3>
+            <h2>25</h2>
+        </div>
+
+    </div>
+
+    <div class="table-box">
+
+        <h2>Laporan Pengiriman</h2>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>No</th>
+                    <th>Shipment No.</th>
+                    <th>Customer</th>
+                    <th>Origin</th>
+                    <th>Destination</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                <tr>
+                    <td>1</td>
+                    <td>SHP-001</td>
+                    <td>Global Industries</td>
+                    <td>Jakarta</td>
+                    <td>Medan</td>
+                    <td class="status">Delivered</td>
+                </tr>
+
+                <tr>
+                    <td>2</td>
+                    <td>SHP-002</td>
+                    <td>Tech Solutions</td>
+                    <td>Surabaya</td>
+                    <td>Bandung</td>
+                    <td class="status">Delivered</td>
+                </tr>
+
+                <tr>
+                    <td>3</td>
+                    <td>SHP-003</td>
+                    <td>Retail Hub</td>
+                    <td>Medan</td>
+                    <td>Aceh</td>
+                    <td>Pending</td>
+                </tr>
+
+                <tr>
+                    <td>4</td>
+                    <td>SHP-004</td>
+                    <td>Modern Store</td>
+                    <td>Jakarta</td>
+                    <td>Surabaya</td>
+                    <td class="status">Delivered</td>
+                </tr>
+            </tbody>
+        </table>
+
+    </div>
+
+</div>
+
+</body>
+</html>
