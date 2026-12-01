@@ -55,7 +55,7 @@ class TrackingService
                 'latitude' => $latitude,
                 'longitude' => $longitude,
                 'description' => $data['description']
-                    ?? ($statusChanged ? "Status changed from {$from->label()} to {$to->label()}." : 'Position update.'),
+                    ?? ($statusChanged ? "Status berubah dari {$from->label()} ke {$to->label()}." : 'Pembaruan posisi.'),
                 'is_exception' => false,
             ]);
 
@@ -76,8 +76,8 @@ class TrackingService
                 $this->notifications->notifyCustomer(
                     $shipment,
                     'status_changed',
-                    'Shipment status updated',
-                    "Shipment {$shipment->shipment_number} is now {$to->label()}."
+                    'Status pengiriman diperbarui',
+                    "Pengiriman {$shipment->shipment_number} sekarang berstatus {$to->label()}."
                 );
             }
 
@@ -85,14 +85,14 @@ class TrackingService
                 $this->notifications->notifyCustomer(
                     $shipment,
                     'shipment_delayed',
-                    'Shipment delayed',
-                    "Shipment {$shipment->shipment_number} is delayed by ".EtaService::formatDuration($shipment->delay_minutes).'.'
+                    'Pengiriman terlambat',
+                    "Pengiriman {$shipment->shipment_number} terlambat ".EtaService::formatDuration($shipment->delay_minutes).'.'
                 );
                 $this->notifications->notifyStaff(
                     $shipment,
                     'shipment_delayed',
-                    'Shipment delayed',
-                    "{$shipment->shipment_number} is delayed ({$shipment->delay_severity?->value})."
+                    'Pengiriman terlambat',
+                    "{$shipment->shipment_number} terlambat (".\App\Support\Label::of($shipment->delay_severity).")."
                 );
             }
 
@@ -108,7 +108,7 @@ class TrackingService
     {
         if ($from->isTerminal()) {
             throw ValidationException::withMessages([
-                'status' => "Shipment is already {$from->label()}; no further status changes are allowed.",
+                'status' => "Pengiriman sudah berstatus {$from->label()}; status tidak bisa diubah lagi.",
             ]);
         }
 
@@ -117,10 +117,10 @@ class TrackingService
         }
 
         if (! $from->canTransitionTo($to)) {
-            $allowed = implode(', ', array_map(fn (ShipmentStatus $s) => $s->value, $from->allowedNext()));
+            $allowed = implode(', ', array_map(fn (ShipmentStatus $s) => $s->label(), $from->allowedNext()));
 
             throw ValidationException::withMessages([
-                'status' => "Invalid status transition {$from->value} -> {$to->value}. Allowed next status: {$allowed}.",
+                'status' => "Perubahan status tidak valid {$from->label()} -> {$to->label()}. Status berikutnya yang diizinkan: {$allowed}.",
             ]);
         }
     }
@@ -132,9 +132,9 @@ class TrackingService
             ->orderByDesc('occurred_at')
             ->first();
 
-        if ($latest && $occurredAt->lt($latest->occurred_at)) {
+        if ($latest && $occurredAt->lt($latest->occurred_at->copy()->startOfMinute())) { // form memakai presisi menit
             throw ValidationException::withMessages([
-                'occurred_at' => 'Event time cannot be earlier than the latest event ('
+                'occurred_at' => 'Waktu peristiwa tidak boleh lebih awal dari peristiwa terakhir ('
                     .$latest->occurred_at->format('Y-m-d H:i').').',
             ]);
         }

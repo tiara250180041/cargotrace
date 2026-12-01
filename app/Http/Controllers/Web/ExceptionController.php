@@ -45,7 +45,7 @@ class ExceptionController extends Controller
 
         $service->create($shipment, $request->validated(), $request->user());
 
-        return redirect()->route('shipments.show', $shipment)->with('status', 'Exception reported.');
+        return redirect()->route('shipments.show', $shipment)->with('status', 'Pengecualian berhasil dilaporkan.');
     }
 
     public function update(UpdateExceptionRequest $request, ShipmentException $exception, ExceptionService $service): RedirectResponse
@@ -54,6 +54,6 @@ class ExceptionController extends Controller
 
         $service->update($exception, $request->validated(), $request->user());
 
-        return back()->with('status', 'Exception updated.');
+        return back()->with('status', 'Pengecualian berhasil diperbarui.');
     }
 }

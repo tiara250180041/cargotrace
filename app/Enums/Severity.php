@@ -13,4 +13,9 @@ enum Severity: string
     {
         return array_column(self::cases(), 'value');
     }
+
+    public function label(): string
+    {
+        return \App\Support\Label::of($this);
+    }
 }

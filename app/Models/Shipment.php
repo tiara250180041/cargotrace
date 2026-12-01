@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\Severity;
 use App\Enums\ShipmentStatus;
+use App\Enums\TransportMode;
 use Database\Factories\ShipmentFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -31,7 +32,7 @@ class Shipment extends Model
      * EtaService, so a client cannot forge them.
      */
     protected $fillable = [
-        'reference_number', 'customer_id', 'carrier_id', 'origin_id', 'destination_id',
+        'reference_number', 'customer_id', 'carrier_id', 'transport_mode', 'origin_id', 'destination_id',
         'cargo_type', 'weight_kg', 'volume_cbm',
         'expected_departure_at', 'expected_arrival_at', 'estimated_arrival_at',
     ];
@@ -40,6 +41,7 @@ class Shipment extends Model
     {
         return [
             'current_status' => ShipmentStatus::class,
+            'transport_mode' => TransportMode::class,
             'delay_severity' => Severity::class,
             'is_delayed' => 'boolean',
             'delay_minutes' => 'integer',
@@ -133,6 +135,7 @@ class Shipment extends Model
                 });
             })
             ->when($f['status'] ?? null, fn (Builder $q, string $v) => $q->where('current_status', $v))
+            ->when($f['transport_mode'] ?? null, fn (Builder $q, string $v) => $q->where('transport_mode', $v))
             ->when($f['carrier_id'] ?? null, fn (Builder $q, $v) => $q->where('carrier_id', $v))
             ->when($f['origin_id'] ?? null, fn (Builder $q, $v) => $q->where('origin_id', $v))
             ->when($f['destination_id'] ?? null, fn (Builder $q, $v) => $q->where('destination_id', $v))

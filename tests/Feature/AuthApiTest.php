@@ -51,7 +51,7 @@ class AuthApiTest extends TestCase
         User::factory()->create(['email' => 'valid@example.com']);
 
         $this->postJson('/api/login', ['email' => 'valid@example.com', 'password' => 'wrong'])
-            ->assertStatus(401)->assertJson(['message' => 'Invalid credentials.']);
+            ->assertStatus(401)->assertJson(['message' => 'Email atau kata sandi salah.']);
     }
 
     public function test_disabled_user_cannot_login(): void
@@ -64,7 +64,7 @@ class AuthApiTest extends TestCase
     public function test_protected_endpoints_require_authentication(): void
     {
         foreach (['/api/user', '/api/shipments', '/api/dashboard', '/api/carriers'] as $url) {
-            $this->getJson($url)->assertStatus(401)->assertJson(['message' => 'Unauthenticated.']);
+            $this->getJson($url)->assertStatus(401)->assertJson(['message' => 'Belum login.']);
         }
         $this->postJson('/api/shipments', [])->assertStatus(401);
     }

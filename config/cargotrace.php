@@ -28,4 +28,5 @@ return [
     'location_types' => ['PORT', 'AIRPORT', 'WAREHOUSE', 'CITY'],
 
     'per_page' => 10,
+
 ];

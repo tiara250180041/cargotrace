@@ -9,6 +9,15 @@ use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
+// Make sure Laravel's writable folders exist (they can be lost when a project is zipped/copied,
+// and a missing storage/framework/sessions folder causes a 500 error on every page).
+foreach (['storage/framework/sessions', 'storage/framework/views', 'storage/framework/cache/data', 'storage/logs', 'bootstrap/cache'] as $writableDir) {
+    $writablePath = dirname(__DIR__).'/'.$writableDir;
+    if (! is_dir($writablePath)) {
+        @mkdir($writablePath, 0775, true);
+    }
+}
+
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
         web: __DIR__.'/../routes/web.php',
@@ -18,6 +27,9 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         // Route middleware alias: ->middleware('role:admin,operator')
+        // Behind a hosting proxy (Railway/Render/...) so https and client IPs are detected correctly.
+        $middleware->trustProxies(at: '*');
+
         $middleware->alias([
             'role' => EnsureUserHasRole::class,
         ]);
@@ -31,13 +43,13 @@ return Application::configure(basePath: dirname(__DIR__))
         // Consistent error format: {"message": "...", "errors": {...}?}
         $exceptions->render(function (AuthenticationException $e, Request $request) {
             if ($request->is('api/*') || $request->expectsJson()) {
-                return response()->json(['message' => 'Unauthenticated.'], 401);
+                return response()->json(['message' => 'Belum login.'], 401);
             }
         });
 
         $exceptions->render(function (ModelNotFoundException|NotFoundHttpException $e, Request $request) {
             if ($request->is('api/*') || $request->expectsJson()) {
-                return response()->json(['message' => 'Resource not found.'], 404);
+                return response()->json(['message' => 'Data tidak ditemukan.'], 404);
             }
         });
     })->create();

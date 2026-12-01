@@ -16,6 +16,8 @@ class ShipmentResource extends JsonResource
             'shipment_number' => $this->shipment_number,
             'reference_number' => $this->reference_number,
             'status' => $this->current_status->value,
+            'transport_mode' => $this->transport_mode->value,
+            'transport_mode_label' => $this->transport_mode->label(),
             'cargo_type' => $this->cargo_type,
             'weight_kg' => $this->weight_kg,
             'volume_cbm' => $this->volume_cbm,

@@ -24,7 +24,7 @@ class AuthController extends Controller
         $credentials = $request->validated() + ['is_active' => true];
 
         if (! Auth::attempt($credentials, $request->boolean('remember'))) {
-            return back()->withErrors(['email' => 'These credentials do not match our records.'])->onlyInput('email');
+            return back()->withErrors(['email' => 'Email atau kata sandi tidak sesuai dengan data kami.'])->onlyInput('email');
         }
 
         $request->session()->regenerate(); // prevents session fixation

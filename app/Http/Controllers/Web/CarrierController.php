@@ -22,18 +22,18 @@ class CarrierController extends Controller
         $carrier = Carrier::create($request->validated());
         $audit->log($request->user(), 'carrier.created', $carrier, null, $carrier->only(['name', 'code']));
 
-        return back()->with('status', 'Carrier added.');
+        return back()->with('status', 'Pengangkut berhasil ditambahkan.');
     }
 
     public function destroy(Carrier $carrier, AuditLogger $audit): RedirectResponse
     {
         if ($carrier->shipments()->withTrashed()->exists()) {
-            return back()->withErrors(['carrier' => 'This carrier has shipments and cannot be deleted. Deactivate it instead.']);
+            return back()->withErrors(['carrier' => 'Pengangkut ini punya pengiriman sehingga tidak bisa dihapus. Nonaktifkan saja.']);
         }
 
         $audit->log(request()->user(), 'carrier.deleted', $carrier, $carrier->only(['name', 'code']));
         $carrier->delete();
 
-        return back()->with('status', 'Carrier deleted.');
+        return back()->with('status', 'Pengangkut berhasil dihapus.');
     }
 }

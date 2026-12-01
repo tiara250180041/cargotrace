@@ -29,7 +29,7 @@ enum ExceptionStatus: string
 
     public function label(): string
     {
-        return ucfirst(strtolower($this->value));
+        return \App\Support\Label::of($this);
     }
 
     /** @return list<string> */

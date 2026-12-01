@@ -28,12 +28,12 @@ class ReportController extends Controller
 
         return response()->streamDownload(function () use ($rows) {
             $out = fopen('php://output', 'w');
-            fputcsv($out, ['Shipment No', 'Customer', 'Carrier', 'Origin', 'Destination', 'Status', 'Expected Arrival', 'Delayed', 'Delay (min)']);
+            fputcsv($out, ['No. Pengiriman', 'Pelanggan', 'Pengangkut', 'Asal', 'Tujuan', 'Status', 'Perkiraan Tiba', 'Terlambat', 'Keterlambatan (menit)']);
             foreach ($rows as $s) {
                 fputcsv($out, [
                     $s->shipment_number, $s->customer->name, $s->carrier->name, $s->origin->name, $s->destination->name,
                     $s->current_status->value, $s->expected_arrival_at->format('Y-m-d H:i'),
-                    $s->is_delayed ? 'yes' : 'no', $s->delay_minutes,
+                    $s->is_delayed ? 'ya' : 'tidak', $s->delay_minutes,
                 ]);
             }
             fclose($out);

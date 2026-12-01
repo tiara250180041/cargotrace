@@ -15,7 +15,10 @@ class LocationController extends Controller
 {
     public function index(): View
     {
-        return view('locations.index', ['locations' => Location::orderBy('name')->paginate(15)]);
+        return view('locations.index', [
+            'locations' => Location::orderBy('name')->paginate(15),
+            'mapLocations' => app(\App\Services\MapDataService::class)->locations(),
+        ]);
     }
 
     public function store(StoreLocationRequest $request, AuditLogger $audit): RedirectResponse
@@ -23,7 +26,7 @@ class LocationController extends Controller
         $location = Location::create($request->validated());
         $audit->log($request->user(), 'location.created', $location, null, $location->only(['name', 'city', 'country']));
 
-        return back()->with('status', 'Location added.');
+        return back()->with('status', 'Lokasi berhasil ditambahkan.');
     }
 
     public function destroy(Location $location, AuditLogger $audit): RedirectResponse
@@ -33,12 +36,12 @@ class LocationController extends Controller
             ->exists();
 
         if ($used) {
-            return back()->withErrors(['location' => 'This location is used by shipments and cannot be deleted.']);
+            return back()->withErrors(['location' => 'Lokasi ini dipakai oleh pengiriman sehingga tidak bisa dihapus.']);
         }
 
         $audit->log(request()->user(), 'location.deleted', $location, $location->only(['name', 'city', 'country']));
         $location->delete();
 
-        return back()->with('status', 'Location deleted.');
+        return back()->with('status', 'Lokasi berhasil dihapus.');
     }
 }

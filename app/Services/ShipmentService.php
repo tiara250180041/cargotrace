@@ -34,7 +34,7 @@ class ShipmentService
         return Shipment::query()
             ->visibleTo($user)
             ->filter($filters)
-            ->with(['customer:id,name', 'carrier:id,name,code', 'origin', 'destination'])
+            ->with(['customer:id,name,email,company,role', 'carrier:id,name,code,is_active', 'origin', 'destination'])
             ->orderBy($sort, $dir)
             ->orderBy('id', 'desc')
             ->paginate($perPage)
@@ -51,13 +51,14 @@ class ShipmentService
             unset($data['items']);
 
             $shipment = new Shipment($data);          // only $fillable fields are accepted
-            $shipment->shipment_number = 'TMP-'.Str::uuid(); // replaced right after we know the id
+            $shipment->shipment_number = 'TMP-'.Str::random(20); // replaced right after we know the id
+            $shipment->transport_mode ??= \App\Enums\TransportMode::SEA;
             $shipment->current_status = ShipmentStatus::CREATED;
             $shipment->created_by = $actor->id;
             $this->eta->apply($shipment);
             $shipment->save();
 
-            $shipment->shipment_number = sprintf('SHP-%s-%06d', now()->format('Y'), $shipment->id);
+            $shipment->shipment_number = sprintf('CT-%06d', $shipment->id);
             $shipment->save();
 
             foreach ($items as $item) {
@@ -74,7 +75,7 @@ class ShipmentService
                 'occurred_at' => now(),
                 'latitude' => $origin?->latitude,
                 'longitude' => $origin?->longitude,
-                'description' => 'Shipment created.',
+                'description' => 'Pengiriman dibuat.',
             ]);
 
             $this->audit->log($actor, 'shipment.created', $shipment, null, [
@@ -84,8 +85,8 @@ class ShipmentService
             $this->notifications->notifyCustomer(
                 $shipment,
                 'shipment_created',
-                'Shipment created',
-                "Shipment {$shipment->shipment_number} has been created."
+                'Pengiriman dibuat',
+                "Pengiriman {$shipment->shipment_number} telah dibuat."
             );
 
             return $shipment;
@@ -108,7 +109,7 @@ class ShipmentService
 
             if ($shipment->expected_arrival_at->lte($shipment->expected_departure_at)) {
                 throw ValidationException::withMessages([
-                    'expected_arrival_at' => 'Expected arrival must be after expected departure.',
+                    'expected_arrival_at' => 'Perkiraan tiba harus setelah perkiraan berangkat.',
                 ]);
             }
 
@@ -132,8 +133,8 @@ class ShipmentService
                 $this->notifications->notifyCustomer(
                     $shipment,
                     'shipment_delayed',
-                    'Shipment delayed',
-                    "Shipment {$shipment->shipment_number} is delayed. See the shipment page for details."
+                    'Pengiriman terlambat',
+                    "Pengiriman {$shipment->shipment_number} terlambat. Lihat halaman pengiriman untuk detailnya."
                 );
             }
 

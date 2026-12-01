@@ -43,7 +43,7 @@ class ExceptionService
                 'event_type' => TrackingEvent::TYPE_EXCEPTION,
                 'status' => $shipment->current_status,
                 'occurred_at' => $exception->detected_at,
-                'description' => "Exception raised: {$type->label()} ({$data['severity']}).",
+                'description' => "Pengecualian dilaporkan: {$type->label()} (".\App\Support\Label::of($data['severity']).").",
                 'is_exception' => true,
             ]);
 
@@ -55,8 +55,8 @@ class ExceptionService
             $this->notifications->notifyCustomer(
                 $shipment,
                 'exception_opened',
-                'Exception on your shipment',
-                "{$type->label()} reported on shipment {$shipment->shipment_number}."
+                'Pengecualian pada pengirimanmu',
+                "{$type->label()} dilaporkan pada pengiriman {$shipment->shipment_number}."
             );
 
             return $exception;
@@ -76,7 +76,7 @@ class ExceptionService
 
             if (! $exception->status->canTransitionTo($newStatus)) {
                 throw ValidationException::withMessages([
-                    'status' => "Invalid exception status change {$exception->status->value} -> {$newStatus->value}.",
+                    'status' => "Perubahan status pengecualian tidak valid {$exception->status->label()} -> {$newStatus->label()}.",
                 ]);
             }
 
@@ -104,14 +104,14 @@ class ExceptionService
                     'event_type' => TrackingEvent::TYPE_EXCEPTION,
                     'status' => $shipment->current_status,
                     'occurred_at' => now(),
-                    'description' => "Exception resolved: {$exception->type->label()}.",
+                    'description' => "Pengecualian selesai: {$exception->type->label()}.",
                     'is_exception' => true,
                 ]);
                 $this->notifications->notifyCustomer(
                     $shipment,
                     'exception_resolved',
-                    'Exception resolved',
-                    "{$exception->type->label()} on shipment {$shipment->shipment_number} has been resolved."
+                    'Pengecualian selesai',
+                    "{$exception->type->label()} pada pengiriman {$shipment->shipment_number} telah diselesaikan."
                 );
             }
 

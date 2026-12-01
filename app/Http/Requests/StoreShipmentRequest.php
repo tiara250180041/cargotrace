@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Enums\TransportMode;
 use App\Enums\UserRole;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -19,6 +20,7 @@ class StoreShipmentRequest extends FormRequest
             'reference_number' => ['nullable', 'string', 'max:50', 'unique:shipments,reference_number'],
             'customer_id' => ['required', 'integer', Rule::exists('users', 'id')->where('role', UserRole::CUSTOMER->value)],
             'carrier_id' => ['required', 'integer', Rule::exists('carriers', 'id')->where('is_active', true)],
+            'transport_mode' => ['nullable', Rule::in(TransportMode::values())],
             'origin_id' => ['required', 'integer', 'exists:locations,id'],
             'destination_id' => ['required', 'integer', 'exists:locations,id', 'different:origin_id'],
             'cargo_type' => ['required', Rule::in(config('cargotrace.cargo_types'))],

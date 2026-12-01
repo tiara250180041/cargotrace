@@ -22,6 +22,6 @@ class NotificationController extends Controller
 
         $notification->update(['read_at' => now()]);
 
-        return response()->json(['message' => 'Marked as read.']);
+        return response()->json(['message' => 'Ditandai sudah dibaca.']);
     }
 }

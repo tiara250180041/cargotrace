@@ -6,7 +6,7 @@
 <div class="card">
     <form method="GET" class="flex flex-wrap items-end gap-3">
         <div><label class="label">Status</label>
-            <select name="status" class="input"><option value="">All</option>
+            <select name="status" class="input"><option value="">Semua</option>
                 @foreach ($statuses as $s)<option value="{{ $s->value }}" @selected($currentStatus === $s->value)>{{ $s->label() }}</option>@endforeach
             </select></div>
         <button class="btn-primary">Filter</button>
@@ -16,7 +16,7 @@
 <div class="card">
     <div class="overflow-x-auto">
         <table class="min-w-full divide-y divide-slate-100">
-            <thead class="bg-slate-50"><tr><th class="th">Shipment</th><th class="th">Type</th><th class="th">Severity</th><th class="th">Status</th><th class="th">Detected</th><th class="th">Resolved</th></tr></thead>
+            <thead class="bg-slate-50"><tr><th class="th">Pengiriman</th><th class="th">Jenis</th><th class="th">Tingkat Keparahan</th><th class="th">Status</th><th class="th">Terdeteksi</th><th class="th">Selesai</th></tr></thead>
             <tbody class="divide-y divide-slate-100">
                 @forelse ($exceptions as $ex)
                     <tr>
@@ -28,7 +28,7 @@
                         <td class="td whitespace-nowrap">{{ $ex->resolved_at?->format('Y-m-d H:i') ?? '—' }}</td>
                     </tr>
                 @empty
-                    <tr><td colspan="6" class="td py-8 text-center text-slate-400">No exceptions.</td></tr>
+                    <tr><td colspan="6" class="td py-8 text-center text-slate-400">Tidak ada pengecualian.</td></tr>
                 @endforelse
             </tbody>
         </table>

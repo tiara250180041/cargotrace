@@ -82,10 +82,10 @@ class EtaServiceTest extends TestCase
 
     public function test_reason_explains_the_values_used(): void
     {
-        $r = $this->service()->assess($this->at('2026-06-10 00:00'), $this->at('2026-06-10 08:30'), 'estimated arrival (ETA)');
+        $r = $this->service()->assess($this->at('2026-06-10 00:00'), $this->at('2026-06-10 08:30'), 'estimasi tiba (ETA)');
 
-        $this->assertStringContainsString('8h 30m', $r->reason);
-        $this->assertStringContainsString('MEDIUM', $r->reason);
+        $this->assertStringContainsString('8 jam 30 mnt', $r->reason);
+        $this->assertStringContainsString('SEDANG', $r->reason);
         $this->assertStringContainsString('2026-06-10 00:00', $r->reason);
         $this->assertSame(510, $r->values['delay_minutes']);
         $this->assertEquals(24.0, $r->values['threshold_hours']);
@@ -93,7 +93,7 @@ class EtaServiceTest extends TestCase
 
     public function test_format_duration(): void
     {
-        $this->assertSame('0h 5m', EtaService::formatDuration(5));
-        $this->assertSame('25h 1m', EtaService::formatDuration(1501));
+        $this->assertSame('0 jam 5 mnt', EtaService::formatDuration(5));
+        $this->assertSame('25 jam 1 mnt', EtaService::formatDuration(1501));
     }
 }

@@ -85,7 +85,7 @@ erDiagram
 `id`, `name`, `city`, `country`, `type` (`PORT|AIRPORT|WAREHOUSE|CITY`), `latitude` (±90), `longitude` (±180), timestamps. Unique (`name`,`city`,`country`).
 
 ### shipments
-`id`, `shipment_number` (unique, `SHP-YYYY-NNNNNN`), `reference_number` (unique, nullable), `customer_id`, `carrier_id`, `origin_id`, `destination_id`, `created_by`,
+`id`, `shipment_number` (unique, `CT-NNNNNN`, maks. 15 karakter), `reference_number` (unique, nullable), `customer_id`, `carrier_id`, `origin_id`, `destination_id`, `created_by`,
 `cargo_type`, `weight_kg`, `volume_cbm`, `expected_departure_at`, `expected_arrival_at`, `estimated_arrival_at` (current ETA), `actual_arrival_at`,
 `current_status`, `is_delayed`, `delay_minutes`, `delay_severity`, timestamps, `deleted_at`.
 

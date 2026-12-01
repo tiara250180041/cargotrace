@@ -27,7 +27,7 @@ class UserController extends Controller
         ]);
 
         if ($user->id === $request->user()->id && ($data['role'] !== UserRole::ADMIN->value || ! $data['is_active'])) {
-            return back()->withErrors(['user' => 'You cannot demote or deactivate your own account.']);
+            return back()->withErrors(['user' => 'Kamu tidak bisa menurunkan peran atau menonaktifkan akunmu sendiri.']);
         }
 
         $old = ['role' => $user->role->value, 'is_active' => $user->is_active];
@@ -39,6 +39,6 @@ class UserController extends Controller
 
         $audit->log($request->user(), 'user.updated', $user, $old, ['role' => $user->role->value, 'is_active' => $user->is_active]);
 
-        return back()->with('status', 'User updated.');
+        return back()->with('status', 'Pengguna berhasil diperbarui.');
     }
 }

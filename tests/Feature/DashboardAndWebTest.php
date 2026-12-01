@@ -84,10 +84,10 @@ class DashboardAndWebTest extends TestCase
     public function test_customer_sees_only_own_shipments_in_web(): void
     {
         $me = User::factory()->customer()->create();
-        $mine = Shipment::factory()->create(['customer_id' => $me->id, 'shipment_number' => 'SHP-2026-000111']);
-        $other = Shipment::factory()->create(['shipment_number' => 'SHP-2026-000222']);
+        $mine = Shipment::factory()->create(['customer_id' => $me->id, 'shipment_number' => 'CT-000111']);
+        $other = Shipment::factory()->create(['shipment_number' => 'CT-000222']);
 
-        $this->actingAs($me)->get('/shipments')->assertOk()->assertSee('SHP-2026-000111')->assertDontSee('SHP-2026-000222');
+        $this->actingAs($me)->get('/shipments')->assertOk()->assertSee('CT-000111')->assertDontSee('CT-000222');
         $this->actingAs($me)->get("/shipments/{$mine->id}")->assertOk();
         $this->actingAs($me)->get("/shipments/{$other->id}")->assertForbidden();
         $this->actingAs($me)->get('/shipments/create')->assertForbidden();
@@ -178,5 +178,12 @@ class DashboardAndWebTest extends TestCase
             }
         }
         $this->assertTrue(Shipment::where('is_delayed', true)->exists());
+    }
+
+    public function test_web_route_names_are_not_shadowed_by_api_routes(): void
+    {
+        $this->assertSame(url('/shipments/5'), route('shipments.show', 5));
+        $this->assertSame(url('/shipments'), route('shipments.index'));
+        $this->assertSame(url('/api/shipments/5'), route('api.shipments.show', 5));
     }
 }

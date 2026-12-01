@@ -48,10 +48,10 @@ class ShipmentController extends Controller
 
         $shipment = $this->shipments->create($request->validated(), $request->user());
 
-        return redirect()->route('shipments.show', $shipment)->with('status', 'Shipment created.');
+        return redirect()->route('shipments.show', $shipment)->with('status', 'Pengiriman berhasil dibuat.');
     }
 
-    public function show(Shipment $shipment, EtaService $eta): View
+    public function show(Shipment $shipment, EtaService $eta, \App\Services\MapDataService $mapData): View
     {
         Gate::authorize('view', $shipment);
 
@@ -78,6 +78,10 @@ class ShipmentController extends Controller
                 'origin' => ['lat' => $shipment->origin->latitude, 'lng' => $shipment->origin->longitude, 'name' => $shipment->origin->name],
                 'destination' => ['lat' => $shipment->destination->latitude, 'lng' => $shipment->destination->longitude, 'name' => $shipment->destination->name],
                 'points' => $points,
+                'current' => $mapData->point($shipment),
+                'locations' => $mapData->locations(),
+                'pollUrl' => route('shipments.position', $shipment),
+                'searchUrl' => route('map.search'),
             ],
             'locations' => Location::orderBy('name')->get(['id', 'name', 'city']),
             'nextStatuses' => $shipment->current_status->isTerminal()
@@ -101,7 +105,7 @@ class ShipmentController extends Controller
 
         $this->shipments->update($shipment, $request->validated(), $request->user());
 
-        return redirect()->route('shipments.show', $shipment)->with('status', 'Shipment updated.');
+        return redirect()->route('shipments.show', $shipment)->with('status', 'Pengiriman berhasil diperbarui.');
     }
 
     public function destroy(Shipment $shipment): RedirectResponse
@@ -110,7 +114,7 @@ class ShipmentController extends Controller
 
         $this->shipments->delete($shipment, request()->user());
 
-        return redirect()->route('shipments.index')->with('status', 'Shipment deleted.');
+        return redirect()->route('shipments.index')->with('status', 'Pengiriman berhasil dihapus.');
     }
 
     /** @return array<string, mixed> */

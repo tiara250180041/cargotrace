@@ -59,6 +59,6 @@ class ShipmentController extends Controller
 
         $this->shipments->delete($shipment, request()->user());
 
-        return response()->json(['message' => 'Shipment deleted.']);
+        return response()->json(['message' => 'Pengiriman berhasil dihapus.']);
     }
 }

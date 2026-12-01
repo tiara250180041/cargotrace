@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\CarrierController;
 use App\Http\Controllers\Api\DashboardController;
 use App\Http\Controllers\Api\ExceptionController;
 use App\Http\Controllers\Api\ExternalDataController;
+use App\Http\Controllers\Api\MapController;
 use App\Http\Controllers\Api\LocationController;
 use App\Http\Controllers\Api\NotificationController;
 use App\Http\Controllers\Api\ShipmentController;
@@ -22,7 +23,8 @@ Route::middleware(['auth:sanctum', 'throttle:api'])->group(function () {
     Route::get('dashboard', DashboardController::class);
 
     // Shipments: GET/POST/GET{id}/PUT|PATCH{id}/DELETE{id}
-    Route::apiResource('shipments', ShipmentController::class);
+    // ->names('api.shipments') avoids clashing with the web routes named shipments.*
+    Route::apiResource('shipments', ShipmentController::class)->names('api.shipments');
 
     Route::get('shipments/{shipment}/tracking', [TrackingController::class, 'index']);
     Route::post('shipments/{shipment}/tracking', [TrackingController::class, 'store']);
@@ -33,6 +35,15 @@ Route::middleware(['auth:sanctum', 'throttle:api'])->group(function () {
 
     // External integrations
     Route::get('shipments/{shipment}/weather', [ExternalDataController::class, 'weather']);
+    Route::get('locations/{location}/weather', [ExternalDataController::class, 'locationWeather']);
+    Route::get('weather/places', [ExternalDataController::class, 'weatherPlaces'])->middleware('throttle:60,1');
+    Route::get('weather/forecast', [ExternalDataController::class, 'weatherForecast'])->middleware('throttle:60,1');
+    Route::get('weather/countries', [ExternalDataController::class, 'countryWeather']);
+    Route::get('currency/rates', [ExternalDataController::class, 'currencyRates']);
+    Route::get('currency', [ExternalDataController::class, 'currency']);
+    Route::get('map/data', [MapController::class, 'data']);
+    Route::get('map/search', [MapController::class, 'search'])->middleware('throttle:30,1');
+    Route::get('shipments/{shipment}/position', [MapController::class, 'position']);
     Route::get('geocode', [ExternalDataController::class, 'geocode'])->middleware('role:admin,operator');
 
     // Notifications

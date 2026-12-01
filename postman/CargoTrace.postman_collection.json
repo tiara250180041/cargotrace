@@ -883,6 +883,215 @@
               ]
             }
           }
+        },
+        {
+          "name": "Map data (locations + live shipments)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/map/data",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "map",
+                "data"
+              ],
+              "query": []
+            }
+          }
+        },
+        {
+          "name": "Map search",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/map/search?q=Rotterdam",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "map",
+                "search"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "Rotterdam"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Shipment live position",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/shipments/{{shipment_id}}/position",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "shipments",
+                "{{shipment_id}}",
+                "position"
+              ],
+              "query": []
+            }
+          }
+        },
+        {
+          "name": "Weather - search any place",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/weather/places?q=Cibiru Bandung",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "weather",
+                "places"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "Cibiru Bandung"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Weather - full forecast (current, hourly, 7 days)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/weather/forecast?lat=-6.2088&lng=106.8456&name=Jakarta",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "weather",
+                "forecast"
+              ],
+              "query": [
+                {
+                  "key": "lat",
+                  "value": "-6.2088"
+                },
+                {
+                  "key": "lng",
+                  "value": "106.8456"
+                },
+                {
+                  "key": "name",
+                  "value": "Jakarta"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Weather - capitals",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/weather/countries?codes=ID,NL,US",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "weather",
+                "countries"
+              ],
+              "query": [
+                {
+                  "key": "codes",
+                  "value": "ID,NL,US"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Currency convert",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/currency?from=IDR&to=USD&amount=1000000",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "currency"
+              ],
+              "query": [
+                {
+                  "key": "from",
+                  "value": "IDR"
+                },
+                {
+                  "key": "to",
+                  "value": "USD"
+                },
+                {
+                  "key": "amount",
+                  "value": "1000000"
+                }
+              ]
+            }
+          }
         }
       ]
     }

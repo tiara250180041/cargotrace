@@ -4,15 +4,16 @@ services:
     ports:
       - "8000:8000"
     environment:
+      APP_ENV: local
+      APP_DEBUG: "true"
       DB_HOST: db
       DB_DATABASE: cargotrace
       DB_USERNAME: cargotrace
       DB_PASSWORD: secret
+      DEMO_SEED: "true"
     depends_on:
       db:
         condition: service_healthy
-    volumes:
-      - .:/var/www/html
 
   db:
     image: mysql:8.0

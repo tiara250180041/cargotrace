@@ -22,7 +22,7 @@ class ShipmentApiTest extends TestCase
         $response->assertCreated()
             ->assertJsonPath('data.status', 'CREATED')
             ->assertJsonPath('data.delay.is_delayed', false);
-        $this->assertMatchesRegularExpression('/^SHP-\d{4}-\d{6}$/', $response->json('data.shipment_number'));
+        $this->assertMatchesRegularExpression('/^CT-\d{6}$/', $response->json('data.shipment_number'));
         $this->assertDatabaseCount('tracking_events', 1); // initial CREATED event
         $this->assertDatabaseHas('audit_logs', ['action' => 'shipment.created']);
         $this->assertDatabaseHas('notifications', ['type' => 'shipment_created']);
@@ -95,8 +95,8 @@ class ShipmentApiTest extends TestCase
 
     public function test_search_filter_and_sort(): void
     {
-        $a = Shipment::factory()->create(['shipment_number' => 'SHP-2026-000001', 'is_delayed' => true, 'delay_minutes' => 60]);
-        $b = Shipment::factory()->inTransit()->create(['shipment_number' => 'SHP-2026-000002']);
+        $a = Shipment::factory()->create(['shipment_number' => 'CT-000001', 'is_delayed' => true, 'delay_minutes' => 60]);
+        $b = Shipment::factory()->inTransit()->create(['shipment_number' => 'CT-000002']);
         $this->actingAsRole('admin');
 
         $this->getJson('/api/shipments?q=000002')->assertJsonCount(1, 'data')->assertJsonPath('data.0.id', $b->id);
@@ -174,7 +174,7 @@ class ShipmentApiTest extends TestCase
         $this->actingAsRole('admin');
 
         $this->getJson('/api/shipments/999999')->assertNotFound()
-            ->assertExactJson(['message' => 'Resource not found.']);
+            ->assertExactJson(['message' => 'Data tidak ditemukan.']);
     }
 
     public function test_carriers_and_locations_permissions(): void

@@ -26,16 +26,22 @@ class TrackingController extends Controller
                 return redirect()->route('shipments.show', $shipment);
             }
 
-            return back()->withErrors(['number' => "No shipment found with number {$number}."]);
+            return back()->withErrors(['number' => "Pengiriman dengan nomor {$number} tidak ditemukan."]);
         }
 
         $events = TrackingEvent::query()
             ->whereIn('shipment_id', Shipment::query()->visibleTo($user)->select('shipments.id'))
-            ->with(['shipment:id,shipment_number', 'location', 'user:id,name'])
+            ->with(['shipment:id,shipment_number,transport_mode', 'location', 'user:id,name'])
             ->orderByDesc('occurred_at')->orderByDesc('id')
             ->paginate(15);
 
-        return view('tracking.index', ['events' => $events]);
+        // Active (not delivered / cancelled) shipments per transport mode, for the three mode cards.
+        $activeByMode = Shipment::query()->visibleTo($user)
+            ->whereNotIn('current_status', ['DELIVERED', 'CANCELLED'])
+            ->toBase()->selectRaw('transport_mode, count(*) as total')->groupBy('transport_mode')
+            ->pluck('total', 'transport_mode');
+
+        return view('tracking.index', ['events' => $events, 'activeByMode' => $activeByMode]);
     }
 
     public function store(StoreTrackingEventRequest $request, Shipment $shipment, TrackingService $tracking): RedirectResponse
@@ -44,6 +50,6 @@ class TrackingController extends Controller
 
         $tracking->addEvent($shipment, $request->validated(), $request->user());
 
-        return redirect()->route('shipments.show', $shipment)->with('status', 'Tracking event added.');
+        return redirect()->route('shipments.show', $shipment)->with('status', 'Peristiwa pelacakan berhasil ditambahkan.');
     }
 }

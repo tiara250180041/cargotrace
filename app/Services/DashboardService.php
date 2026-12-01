@@ -96,7 +96,18 @@ class DashboardService
                     : 0.0,
             ])->all();
 
+        $modeRows = $visible()->toBase()
+            ->select('transport_mode', DB::raw('count(*) as total'),
+                DB::raw("sum(case when current_status = 'IN_TRANSIT' then 1 else 0 end) as in_transit"))
+            ->groupBy('transport_mode')->get()->keyBy('transport_mode');
+        $byMode = [];
+        foreach (\App\Enums\TransportMode::cases() as $mode) {
+            $row = $modeRows[$mode->value] ?? null;
+            $byMode[$mode->value] = ['total' => (int) ($row->total ?? 0), 'in_transit' => (int) ($row->in_transit ?? 0)];
+        }
+
         return [
+            'by_mode' => $byMode,
             'totals' => [
                 'total' => $total,
                 'in_transit' => $byStatus[ShipmentStatus::IN_TRANSIT->value],

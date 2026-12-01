@@ -64,4 +64,14 @@ class SecurityTest extends TestCase
 
         $response->assertJsonMissingPath('trace')->assertJsonMissingPath('exception')->assertJsonMissingPath('file');
     }
+
+    public function test_seed_if_empty_command_seeds_once(): void
+    {
+        $this->artisan('cargotrace:seed-if-empty')->assertSuccessful();
+        $count = Shipment::count();
+        $this->assertGreaterThan(20, $count);
+
+        $this->artisan('cargotrace:seed-if-empty')->expectsOutputToContain('skipped')->assertSuccessful();
+        $this->assertSame($count, Shipment::count()); // not duplicated
+    }
 }

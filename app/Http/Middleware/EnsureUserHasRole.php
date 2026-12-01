@@ -17,7 +17,7 @@ class EnsureUserHasRole
         $user = $request->user();
 
         if (! $user || ! in_array($user->role->value, $roles, true)) {
-            abort(403, 'This action is unauthorized.');
+            abort(403, 'Kamu tidak punya akses untuk tindakan ini.');
         }
 
         return $next($request);

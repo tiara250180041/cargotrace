@@ -40,7 +40,7 @@ class EtaService
     public function assess(
         DateTimeInterface $expectedArrival,
         DateTimeInterface $comparisonTime,
-        string $basis = 'estimated arrival (ETA)'
+        string $basis = 'estimasi tiba (ETA)'
     ): DelayAssessment {
         $seconds = $comparisonTime->getTimestamp() - $expectedArrival->getTimestamp();
         $minutes = $seconds > 0 ? intdiv($seconds, 60) : 0;
@@ -64,7 +64,7 @@ class EtaService
                 0,
                 null,
                 sprintf(
-                    'On time: %s (%s) is not later than expected arrival %s.',
+                    'Tepat waktu: %s (%s) tidak lebih lambat dari perkiraan tiba %s.',
                     $basis,
                     $comparisonTime->format('Y-m-d H:i'),
                     $expectedArrival->format('Y-m-d H:i')
@@ -81,8 +81,8 @@ class EtaService
         };
 
         $reason = sprintf(
-            'Delayed by %s: %s (%s) is later than expected arrival %s. '
-            .'Rule: LOW <= %sh, MEDIUM <= %sh, HIGH > %sh => %s.',
+            'Terlambat %s: %s (%s) lebih lambat dari perkiraan tiba %s. '
+            .'Aturan: RENDAH <= %s jam, SEDANG <= %s jam, TINGGI > %s jam => %s.',
             self::formatDuration($minutes),
             $basis,
             $comparisonTime->format('Y-m-d H:i'),
@@ -90,7 +90,7 @@ class EtaService
             self::trim($lowMax),
             self::trim($threshold),
             self::trim($threshold),
-            $severity->value
+            $severity->label()
         );
 
         return new DelayAssessment(true, $minutes, $severity, $reason, $values);
@@ -104,21 +104,21 @@ class EtaService
         $expected = $shipment->expected_arrival_at;
 
         if ($shipment->current_status === ShipmentStatus::CANCELLED) {
-            return new DelayAssessment(false, 0, null, 'Shipment is cancelled; no delay is tracked.');
+            return new DelayAssessment(false, 0, null, 'Pengiriman dibatalkan; keterlambatan tidak dilacak.');
         }
 
         if ($shipment->current_status === ShipmentStatus::DELIVERED) {
-            return $this->assess($expected, $shipment->actual_arrival_at ?? $expected, 'actual arrival');
+            return $this->assess($expected, $shipment->actual_arrival_at ?? $expected, 'waktu tiba sebenarnya');
         }
 
         $now ??= now();
         $eta = $shipment->estimated_arrival_at ?? $expected;
 
         if ($now->getTimestamp() > $eta->getTimestamp()) {
-            return $this->assess($expected, $now, 'current time (arrival is overdue)');
+            return $this->assess($expected, $now, 'waktu sekarang (kedatangan sudah lewat)');
         }
 
-        return $this->assess($expected, $eta, 'estimated arrival (ETA)');
+        return $this->assess($expected, $eta, 'estimasi tiba (ETA)');
     }
 
     /**
@@ -137,7 +137,7 @@ class EtaService
 
     public static function formatDuration(int $minutes): string
     {
-        return intdiv($minutes, 60).'h '.($minutes % 60).'m';
+        return intdiv($minutes, 60).' jam '.($minutes % 60).' mnt';
     }
 
     private static function trim(float $value): string

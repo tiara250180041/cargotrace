@@ -10,7 +10,7 @@ return new class extends Migration
     {
         Schema::create('shipments', function (Blueprint $table) {
             $table->id();
-            $table->string('shipment_number', 30)->unique();
+            $table->string('shipment_number', 40)->unique();
             $table->string('reference_number', 50)->nullable()->unique();
 
             // restrictOnDelete: a carrier/location/customer with shipments cannot be removed.

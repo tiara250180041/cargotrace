@@ -1,0 +1,100 @@
+/* Animated auth scene (original artwork, CSS only) */
+.au-scene{position:absolute;inset:0;overflow:hidden;background:linear-gradient(180deg,#06142b 0%,#0b2447 45%,#0e7490 100%)}
+.au-stars i{position:absolute;width:2px;height:2px;background:#fff;border-radius:50%;opacity:.6;animation:au-twinkle 3s ease-in-out infinite}
+.au-cloud{position:absolute;height:34px;width:120px;border-radius:40px;background:rgba(255,255,255,.14);animation:au-drift linear infinite}
+.au-cloud:before,.au-cloud:after{content:"";position:absolute;background:inherit;border-radius:50%}
+.au-cloud:before{width:50px;height:50px;left:18px;top:-24px}.au-cloud:after{width:36px;height:36px;left:62px;top:-14px}
+.au-plane{position:absolute;top:14%;left:0;font-size:56px;animation:au-fly 16s linear infinite;filter:drop-shadow(0 6px 8px rgba(0,0,0,.35))}
+.au-plane:before{content:"";position:absolute;right:100%;top:50%;width:140px;height:3px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.7));transform:translateY(-50%)}
+.au-sea{position:absolute;left:0;right:0;bottom:22%;height:26%;background:linear-gradient(180deg,#0e7490,#0a4a6e)}
+.au-wave{position:absolute;left:0;bottom:0;width:200%;height:40px;opacity:.55;animation:au-wave 9s linear infinite}
+.au-wave.w2{animation-duration:14s;animation-direction:reverse;bottom:12px;opacity:.35}
+.au-ship{position:absolute;bottom:calc(22% + 12%);left:0;font-size:68px;animation:au-sail 30s linear infinite, au-bob 3s ease-in-out infinite}
+.au-road{position:absolute;left:0;right:0;bottom:0;height:22%;background:#0f172a;border-top:4px solid #334155}
+.au-road:before{content:"";position:absolute;left:0;right:0;top:50%;height:4px;background:repeating-linear-gradient(90deg,#fbbf24 0 36px,transparent 36px 72px);animation:au-lane .8s linear infinite}
+.au-truck,.au-bike{position:absolute;bottom:6%;left:0;font-size:52px;animation:au-drive linear infinite}
+.au-truck{animation-duration:14s}.au-bike{animation-duration:9s;animation-delay:-4s;bottom:11%;font-size:40px}
+.au-truck span,.au-bike span{display:inline-block;animation:au-shake .35s ease-in-out infinite}
+.au-flip{display:inline-block;transform:scaleX(-1)}
+@keyframes au-fly{0%{transform:translate(-20vw,30px) rotate(3deg)}50%{transform:translate(50vw,-10px) rotate(-2deg)}100%{transform:translate(110vw,20px) rotate(3deg)}}
+@keyframes au-sail{from{transform:translateX(110vw)}to{transform:translateX(-20vw)}}
+@keyframes au-bob{0%,100%{margin-bottom:0}50%{margin-bottom:8px}}
+@keyframes au-drive{from{transform:translateX(-20vw)}to{transform:translateX(110vw)}}
+@keyframes au-shake{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+@keyframes au-lane{to{background-position:-72px 0}}
+@keyframes au-wave{to{transform:translateX(-50%)}}
+@keyframes au-drift{from{transform:translateX(-200px)}to{transform:translateX(110vw)}}
+@keyframes au-twinkle{50%{opacity:.1}}
+@media (prefers-reduced-motion:reduce){.au-scene *{animation:none!important}.au-plane{left:60%}.au-ship{left:20%}.au-truck{left:40%}.au-bike{left:70%}}
+
+/* ===== Premium upgrade: aurora, particles, rotating globe, orbit, 3D tilt card, loading states ===== */
+.au-aurora{position:absolute;inset:-20%;filter:blur(70px);opacity:.55;pointer-events:none}
+.au-aurora i{position:absolute;border-radius:50%;mix-blend-mode:screen}
+.au-aurora i:nth-child(1){width:46vmax;height:46vmax;left:-8%;top:-12%;background:radial-gradient(circle,#2563eb,transparent 65%);animation:au-blob1 18s ease-in-out infinite}
+.au-aurora i:nth-child(2){width:40vmax;height:40vmax;right:-10%;top:10%;background:radial-gradient(circle,#06b6d4,transparent 65%);animation:au-blob2 22s ease-in-out infinite}
+.au-aurora i:nth-child(3){width:34vmax;height:34vmax;left:30%;bottom:-18%;background:radial-gradient(circle,#7c3aed,transparent 65%);animation:au-blob1 26s ease-in-out infinite reverse}
+@keyframes au-blob1{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(8vw,6vh) scale(1.15)}}
+@keyframes au-blob2{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(-7vw,8vh) scale(1.2)}}
+#au-particles{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.au-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(125,211,252,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(125,211,252,.07) 1px,transparent 1px);background-size:56px 56px;mask-image:radial-gradient(ellipse at 50% 40%,#000 20%,transparent 75%);-webkit-mask-image:radial-gradient(ellipse at 50% 40%,#000 20%,transparent 75%);animation:au-grid 30s linear infinite}
+@keyframes au-grid{to{background-position:56px 56px}}
+
+/* Globe: land strip slides inside a circle = rotating Earth */
+.au-globe{position:absolute;left:3%;top:7%;width:min(34vw,300px);aspect-ratio:1;border-radius:50%;box-shadow:0 0 60px rgba(56,189,248,.45),inset -28px -20px 60px rgba(2,6,23,.65),inset 12px 10px 30px rgba(186,230,253,.25);background:radial-gradient(circle at 32% 28%,#38bdf8,#0369a1 55%,#082f49);overflow:hidden;animation:au-float 7s ease-in-out infinite}
+.au-globe .land{position:absolute;top:0;left:0;height:100%;width:200%;display:flex;animation:au-spin 38s linear infinite}
+.au-globe .land svg{width:50%;height:100%;flex:none}
+.au-globe:after{content:"";position:absolute;inset:0;border-radius:50%;background:repeating-linear-gradient(90deg,rgba(255,255,255,.07) 0 1px,transparent 1px 34px),repeating-linear-gradient(0deg,rgba(255,255,255,.06) 0 1px,transparent 1px 34px)}
+.au-orbit{position:absolute;left:calc(3% - 6vmin);top:calc(7% - 6vmin);width:calc(min(34vw,300px) + 12vmin);aspect-ratio:1;border-radius:50%;border:1px dashed rgba(125,211,252,.45);animation:au-orbit 14s linear infinite;pointer-events:none}
+.au-orbit span{position:absolute;top:-14px;left:50%;font-size:26px;transform:translateX(-50%) rotate(90deg);filter:drop-shadow(0 3px 6px rgba(0,0,0,.4))}
+.au-orbit.o2{inset:auto;left:calc(3% - 11vmin);top:calc(7% - 11vmin);width:calc(min(34vw,300px) + 22vmin);animation-duration:24s;animation-direction:reverse;border-color:rgba(167,139,250,.35)}
+.au-orbit.o2 span{font-size:22px}
+@keyframes au-spin{to{transform:translateX(-50%)}}
+@keyframes au-orbit{to{transform:rotate(360deg)}}
+@keyframes au-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+@media (max-width:1023px){.au-globe{left:50%;top:3%;transform:translateX(-50%);width:150px;animation:none}.au-orbit{display:none}}
+
+/* Pulse beams along the "routes" */
+.au-beam{position:absolute;height:2px;width:30vw;background:linear-gradient(90deg,transparent,#67e8f9,transparent);opacity:.7;animation:au-beam 6s linear infinite}
+@keyframes au-beam{from{transform:translateX(-40vw)}to{transform:translateX(140vw)}}
+
+/* Hero text + card entrance */
+.au-rise{animation:au-rise .9s cubic-bezier(.2,.8,.2,1) backwards}
+@keyframes au-rise{from{opacity:0;transform:translateY(24px)}}
+.au-shine{background:linear-gradient(100deg,#fff 20%,#67e8f9 40%,#fff 60%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:au-shine 5s linear infinite}
+@keyframes au-shine{to{background-position:-250% 0}}
+
+/* Card: glow border + 3D tilt */
+.au-tilt{perspective:1000px}
+.au-cardwrap{position:relative;width:100%;max-width:28rem;margin:0 auto;transition:transform .15s ease-out;will-change:transform}
+.au-glow{position:absolute;inset:-2px;border-radius:18px;background:conic-gradient(from var(--a,0deg),#2563eb,#06b6d4,#7c3aed,#2563eb);animation:au-spinborder 6s linear infinite;filter:blur(6px);opacity:.85}
+.au-card{position:relative;z-index:1;background:rgba(255,255,255,.97);backdrop-filter:blur(10px);box-shadow:0 30px 80px -20px rgba(2,6,23,.7)}
+@property --a{syntax:'<angle>';inherits:false;initial-value:0deg}
+@keyframes au-spinborder{to{--a:360deg}}
+
+/* Fields */
+.au-card input:not([type=checkbox]){transition:box-shadow .25s,border-color .25s,transform .25s;background:#f8fafc}
+.au-card input:not([type=checkbox]):focus{border-color:#06b6d4!important;box-shadow:0 0 0 4px rgba(6,182,212,.18),0 8px 20px -10px rgba(37,99,235,.6);transform:translateY(-1px);background:#fff}
+.au-card input.au-ok{border-color:#10b981!important}
+.au-eye{position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:0;cursor:pointer;font-size:16px;opacity:.6}.au-eye:hover{opacity:1}
+.au-caps{display:none;margin-top:4px;font-size:11px;color:#b45309}
+.au-prog{height:6px;border-radius:99px;background:#e2e8f0;position:relative;margin:14px 0 2px}
+.au-prog b{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:99px;background:linear-gradient(90deg,#2563eb,#06b6d4);transition:width .5s cubic-bezier(.2,.8,.2,1)}
+.au-prog span{position:absolute;top:-13px;left:0;font-size:18px;transition:left .5s cubic-bezier(.2,.8,.2,1);transform:translateX(-50%) scaleX(-1)}
+
+/* Button + loading */
+.au-btn{position:relative;overflow:hidden}
+.au-btn:before{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.45) 50%,transparent 70%);transform:translateX(-120%);animation:au-sheen 3.2s ease-in-out infinite}
+@keyframes au-sheen{60%,100%{transform:translateX(120%)}}
+.au-btn.is-loading{pointer-events:none;filter:saturate(1.1)}
+.au-btn.is-loading .au-lbl{opacity:0}
+.au-btn .au-load{position:absolute;inset:0;display:none;align-items:center;justify-content:center;gap:10px;font-weight:600}
+.au-btn.is-loading .au-load{display:flex}
+.au-spin{width:18px;height:18px;border-radius:50%;border:3px solid rgba(255,255,255,.4);border-top-color:#fff;animation:au-rot .7s linear infinite}
+.au-road-mini{position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(255,255,255,.25)}
+.au-road-mini i{position:absolute;top:0;bottom:0;width:35%;background:#fff;animation:au-load 1s ease-in-out infinite}
+@keyframes au-rot{to{transform:rotate(360deg)}}
+@keyframes au-load{from{left:-35%}to{left:100%}}
+.au-shake{animation:au-shake .5s}
+@keyframes au-shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+
+@media (prefers-reduced-motion:reduce){.au-aurora i,.au-globe,.au-globe .land,.au-orbit,.au-beam,.au-grid,.au-glow,.au-btn:before,.au-shine,.au-rise{animation:none!important}}

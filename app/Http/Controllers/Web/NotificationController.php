@@ -29,6 +29,6 @@ class NotificationController extends Controller
     {
         $request->user()->appNotifications()->whereNull('read_at')->update(['read_at' => now()]);
 
-        return back()->with('status', 'All notifications marked as read.');
+        return back()->with('status', 'Semua notifikasi ditandai sudah dibaca.');
     }
 }

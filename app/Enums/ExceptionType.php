@@ -13,7 +13,7 @@ enum ExceptionType: string
 
     public function label(): string
     {
-        return ucwords(strtolower(str_replace('_', ' ', $this->value)));
+        return \App\Support\Label::of($this);
     }
 
     /** @return list<string> */

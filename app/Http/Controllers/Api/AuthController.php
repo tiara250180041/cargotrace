@@ -32,7 +32,7 @@ class AuthController extends Controller
         $user = User::where('email', $request->validated('email'))->first();
 
         if (! $user || ! $user->is_active || ! Hash::check($request->validated('password'), $user->password)) {
-            return response()->json(['message' => 'Invalid credentials.'], 401);
+            return response()->json(['message' => 'Email atau kata sandi salah.'], 401);
         }
 
         return response()->json([
@@ -45,7 +45,7 @@ class AuthController extends Controller
     {
         $request->user()->currentAccessToken()->delete();
 
-        return response()->json(['message' => 'Logged out.']);
+        return response()->json(['message' => 'Berhasil keluar.']);
     }
 
     public function user(Request $request): UserResource

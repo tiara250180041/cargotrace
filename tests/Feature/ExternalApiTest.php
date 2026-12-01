@@ -36,7 +36,7 @@ class ExternalApiTest extends TestCase
         Http::fake(['nominatim.openstreetmap.org/*' => Http::response([])]);
         $this->actingAsRole('operator');
 
-        $this->getJson('/api/geocode?q=Nowhereville')->assertOk()->assertJsonPath('data', [])->assertJsonPath('message', 'No matching place was found.');
+        $this->getJson('/api/geocode?q=Nowhereville')->assertOk()->assertJsonPath('data', [])->assertJsonPath('message', 'Tempat yang dicari tidak ditemukan.');
     }
 
     public function test_geocoding_server_error_returns_503_without_leaking_details(): void
@@ -52,7 +52,7 @@ class ExternalApiTest extends TestCase
         Http::fake(['nominatim.openstreetmap.org/*' => fn () => throw new ConnectionException('timed out')]);
         $this->actingAsRole('operator');
 
-        $this->getJson('/api/geocode?q=Rotterdam')->assertStatus(503)->assertJsonPath('message', 'Geocoding service timed out or is unreachable.');
+        $this->getJson('/api/geocode?q=Rotterdam')->assertStatus(503)->assertJsonPath('message', 'Layanan pencarian lokasi tidak merespons atau tidak dapat dijangkau.');
     }
 
     public function test_geocoding_is_staff_only_and_validated(): void
@@ -75,7 +75,7 @@ class ExternalApiTest extends TestCase
         $this->postJson("/api/shipments/{$shipment->id}/tracking", ['status' => 'IN_TRANSIT', 'latitude' => 6.95, 'longitude' => 79.85])->assertCreated();
 
         $this->getJson("/api/shipments/{$shipment->id}/weather")->assertOk()
-            ->assertJsonPath('data.temperature_c', 29.4)->assertJsonPath('data.description', 'Partly cloudy')
+            ->assertJsonPath('data.temperature_c', 29.4)->assertJsonPath('data.description', 'Berawan sebagian')
             ->assertJsonPath('position.latitude', 6.95);
         $this->getJson("/api/shipments/{$shipment->id}/weather")->assertOk();
 

@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Enums\TransportMode;
 use App\Enums\UserRole;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -25,6 +26,7 @@ class UpdateShipmentRequest extends FormRequest
             'reference_number' => ['sometimes', 'nullable', 'string', 'max:50', Rule::unique('shipments', 'reference_number')->ignore($id)],
             'customer_id' => ['sometimes', 'integer', Rule::exists('users', 'id')->where('role', UserRole::CUSTOMER->value)],
             'carrier_id' => ['sometimes', 'integer', Rule::exists('carriers', 'id')->where('is_active', true)],
+            'transport_mode' => ['sometimes', Rule::in(TransportMode::values())],
             'origin_id' => ['sometimes', 'integer', 'exists:locations,id'],
             'destination_id' => ['sometimes', 'integer', 'exists:locations,id', 'different:origin_id'],
             'cargo_type' => ['sometimes', Rule::in(config('cargotrace.cargo_types'))],
