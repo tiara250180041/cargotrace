@@ -1,54 +1,308 @@
-# Panduan Menjalankan CargoTrace di Windows (dari awal)
+# CargoTrace — Global Shipment Visibility & Tracking Platform
 
-## Yang harus sudah terpasang
-- **PHP 8.2 atau lebih baru** (paling mudah: XAMPP atau Laragon). Cek: `php -v`
-- **Composer**. Cek: `composer -V`
-- **MySQL 8** (sudah ada di XAMPP/Laragon)
-- **Internet** (font, peta, chart, cuaca, dan kurs dimuat dari internet)
+## 1. Project Overview
 
-## Langkah
-1. **Ekstrak** `cargotrace-uas-final.zip`. Hasilnya folder `cargotrace`.
-2. Buka **terminal di dalam folder `cargotrace`** (di VS Code: File > Open Folder > pilih `cargotrace`, lalu Terminal > New Terminal).
-   Pastikan prompt berakhir dengan `...\cargotrace>` dan file `artisan` serta `composer.json` ada di folder itu.
-   Kalau ada folder `cargotrace` di dalam folder `cargotrace-uas-final`, jalankan `cd cargotrace` dulu.
-3. `composer install`
-4. `copy .env.example .env`
-5. Nyalakan **MySQL** (XAMPP: tombol Start di baris MySQL). Buat database kosong bernama `cargotrace`
-   (phpMyAdmin > New > `cargotrace`). Kalau root MySQL punya password, isi `DB_PASSWORD=` di `.env`.
-6. `php artisan key:generate`
-7. `php artisan migrate --seed`
-8. `php artisan serve`  (biarkan terminal terbuka)
-9. Buka **http://127.0.0.1:8000** di Chrome.
+CargoTrace is a web-based shipment visibility and logistics management platform developed as a Web Programming 2 final project.
 
-## Akun demo (password semuanya `password`)
-| Peran | Email |
+The application provides a centralized platform for managing shipments, monitoring delivery progress, viewing tracking events, and handling logistics exceptions. It supports three user roles: Administrator, Logistics Operator, and Customer.
+
+## 2. Problem Statement
+
+Shipment and logistics management can become challenging when shipment information, delivery progress, and exception reports are not organized in one centralized system.
+
+Customers need a convenient way to monitor their shipment status and estimated arrival time. Meanwhile, logistics operators need tools to manage shipment activities, update tracking information, and handle delivery exceptions. Administrators also need an overview of shipment operations, users, carriers, and locations.
+
+CargoTrace was developed to address these needs through an integrated web application that provides shipment management, tracking timelines, ETA monitoring, map visualization, and operational dashboards.
+
+## 3. User Roles and Permissions
+
+CargoTrace provides three main user roles:
+
+### Administrator
+- Manage users and application configuration.
+- Manage carriers and locations.
+- View all shipments and dashboard statistics.
+- Access audit log information.
+
+### Logistics Operator
+- Create and update shipment information.
+- Add shipment tracking events.
+- Manage shipment exceptions.
+- View operational shipments.
+
+### Customer
+- View their own shipments.
+- Monitor shipment status and estimated arrival time (ETA).
+- View shipment tracking timelines and route maps.
+- View relevant notifications and shipment exceptions.
+
+Access to application features is controlled according to user roles and authorization rules.
+
+## 4. Main Features
+
+### Shipment Management
+Manage shipment information, including shipment numbers, customers, carriers, origins, destinations, cargo details, and delivery schedules.
+
+### Shipment Tracking
+Display shipment status and historical tracking events in a chronological timeline.
+
+### Shipment Lifecycle
+Manage shipment progress through defined statuses:
+
+`CREATED → BOOKED → PICKED_UP → IN_TRANSIT → DELIVERED`
+
+Shipment status transitions are subject to application business rules and validation.
+
+### ETA and Delay Monitoring
+Display estimated arrival information and identify shipments that experience delivery delays.
+
+### Exception Management
+Report, monitor, and manage shipment-related exceptions.
+
+### Map Visualization
+Display shipment routes and location information through map visualization.
+
+### Dashboard and Reports
+Present shipment statistics, operational information, charts, and report data.
+
+### Notifications
+Display notifications related to shipment activities and relevant updates.
+
+### External Integrations
+Provide supporting information through external services, including:
+- Weather information.
+- Currency exchange information.
+- Geocoding and location search.
+
+### REST API
+Provide API endpoints for authentication, shipment management, tracking, exceptions, reference data, dashboard, and external integrations.
+
+## 5. Technology Stack
+
+| Technology | Version / Description |
 |---|---|
-| Admin | admin@cargotrace.test |
-| Operator | operator@cargotrace.test |
+| PHP | 8.2 or newer |
+| Laravel | 12 |
+| Laravel Sanctum | 4 |
+| MySQL | 8 |
+| Composer | PHP dependency management |
+| PHPUnit | 11 |
+| Blade | Laravel templating |
+| JavaScript | Client-side functionality |
+| CSS | Application styling |
+
+## 6. System Requirements
+
+Before installing CargoTrace, make sure the following requirements are available:
+
+- PHP 8.2 or newer.
+- Composer.
+- MySQL 8.
+- Git.
+- Internet connection.
+
+For Windows users, XAMPP or Laragon can be used to provide PHP and MySQL.
+
+## 7. Installation Guide
+
+### Step 1 — Clone the Repository
+
+```bash
+git clone https://github.com/tiara250180041/cargotrace.git
+cd cargotrace
+```
+
+Make sure the terminal is opened inside the project directory containing `artisan` and `composer.json`.
+
+### Step 2 — Install Dependencies
+
+```bash
+composer install
+```
+
+### Step 3 — Configure Environment
+
+For Windows:
+
+```bash
+copy .env.example .env
+```
+
+For Linux or macOS:
+
+```bash
+cp .env.example .env
+```
+
+### Step 4 — Create the Database
+
+Start MySQL and create a database named:
+
+```text
+cargotrace
+```
+
+Configure the database connection in the `.env` file:
+
+```env
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=cargotrace
+DB_USERNAME=root
+DB_PASSWORD=
+```
+
+Adjust the database username and password according to your local MySQL configuration.
+
+### Step 5 — Generate Application Key
+
+```bash
+php artisan key:generate
+```
+
+### Step 6 — Run Migrations and Seeders
+
+```bash
+php artisan migrate --seed
+```
+
+This command creates the database tables and loads the available demo data.
+
+### Step 7 — Start the Development Server
+
+```bash
+php artisan serve
+```
+
+Open the application in your browser:
+
+http://127.0.0.1:8000
+
+## 8. Demo Accounts
+
+The application provides the following demo accounts:
+
+All demo accounts use the password:
+
+`password`
+
+| Role | Email |
+|---|---|
+| Administrator | admin@cargotrace.test |
+| Logistics Operator | operator@cargotrace.test |
 | Customer | customer@cargotrace.test |
 
-## Menjalankan test
-```
+These accounts are intended for application demonstration and testing.
+
+## 9. Automated Testing
+
+CargoTrace includes automated tests using PHPUnit and Laravel's testing framework.
+
+Run the test suite with:
+
+```bash
 php artisan test
 ```
 
-## Masalah umum
-| Gejala | Solusi |
+The test files are located in:
+
+```text
+tests/
+```
+
+Feature test coverage includes:
+- Authentication and API access.
+- Shipment management.
+- Tracking events.
+- Shipment exceptions.
+- ETA and shipment rules.
+- Security-related behavior.
+- Dashboard and web functionality.
+- External API integrations.
+- Weather and currency functionality.
+
+Test results should be verified by running the test suite in the configured development environment.
+
+## 10. API Documentation and Postman
+
+A Postman collection is provided in the `postman` directory.
+
+The collection contains API requests for:
+
+- Authentication and user access.
+- Shipment listing and management.
+- Shipment tracking.
+- Exception management.
+- Carrier and location reference data.
+- Dashboard and notifications.
+- Map and geocoding services.
+- Weather information.
+- Currency conversion.
+
+Before sending requests, configure the `base_url` variable in Postman.
+
+For local testing:
+
+```text
+http://localhost:8000
+```
+
+For deployed application testing, use the live application URL if the corresponding API endpoint is available.
+
+## 11. Deployment
+
+CargoTrace is deployed using Railway.
+
+**Live Application:**
+
+https://cargotrace-production-91013eb6.up.railway.app
+
+The application can be accessed through the deployment URL using the available demo accounts.
+
+Additional deployment information is provided in:
+
+`docs/DEPLOY.md`
+
+## 12. Project Documentation
+
+Additional technical documentation is available in the `docs` directory.
+
+| Document | Description |
 |---|---|
-| `Composer could not find a composer.json` / `Could not open input file: artisan` | Kamu belum di folder yang benar. `cd cargotrace` (lihat langkah 2). |
-| Halaman **500 Server Error** | Lihat pesan aslinya di file `storage\logs\laravel.log` (baris paling bawah). Penyebab tersering: `.env` belum dibuat (langkah 4), `php artisan key:generate` belum dijalankan (langkah 6), atau MySQL belum menyala / database belum dibuat. Setelah memperbaiki, jalankan `php artisan config:clear`. (Folder `storage` yang hilang sekarang dibuat otomatis oleh aplikasi.) |
-| `could not find driver` / `Connection refused` | MySQL belum menyala, atau nama database/password di `.env` salah. Lalu `php artisan config:clear`. |
-| Peta menampilkan tulisan **"API KEY REQUIRED"** | Itu sisa file `app.js` versi lama di cache Chrome. Tekan **Ctrl + Shift + R**, atau buka di jendela Incognito. Versi ini sudah memakai OpenStreetMap (gratis, tanpa API key) dan otomatis memuat ulang file JS/CSS yang baru. |
-| Peta abu-abu / kosong | Laptop harus online. Coba pilih layer lain (ikon layer kanan atas): OpenStreetMap, Esri, atau Satellite. Kalau OpenStreetMap gagal dimuat, peta otomatis pindah ke layer Esri. |
-| Tampilan tanpa warna / berantakan | Tailwind dimuat dari internet. Pastikan online, lalu Ctrl + Shift + R. |
-| Cuaca atau kurs "unavailable" | API eksternal tidak terjangkau (offline/timeout). Web tetap jalan; coba lagi nanti. |
-| Port 8000 dipakai | `php artisan serve --port=8001` lalu buka `127.0.0.1:8001`. |
-| Habis ganti `.env` tapi tidak berpengaruh | `php artisan config:clear` |
+| `ARCHITECTURE.md` | Application architecture |
+| `ERD.md` | Entity Relationship Diagram |
+| `DEPLOY.md` | Deployment instructions |
+| `TEST_EVIDENCE.md` | Testing evidence |
+| `REQUIREMENTS_CHECKLIST.md` | Project requirements checklist |
+| `LIMITATIONS.md` | Known limitations and future improvements |
+| `ATTRIBUTION.md` | External libraries, templates, and code attribution |
 
+The Postman collection is available separately in the `postman` directory.
 
-## Update database lama
-Versi ini menambah kolom `transport_mode` dan tabel `news_articles`. Cara paling mudah (data demo diganti baru):
+## 13. Security
 
-    php artisan migrate:fresh --seed
+Security considerations implemented in the application include authentication, role-based access control, server-side authorization, and request validation.
 
-Jika ingin mempertahankan data: `php artisan migrate` lalu `php artisan db:seed --class=NewsSeeder`.
+Sensitive application configuration should be stored in environment variables.
+
+The `.env` file and private API credentials must not be committed to the public repository.
+
+## 14. Limitations and Future Improvements
+
+CargoTrace is an academic shipment visibility and logistics management project.
+
+The application uses recorded shipment tracking events and available location information to display shipment progress. It does not represent a physical GPS tracking device or a live integration with real shipping carriers.
+
+Future improvements may include:
+- Integration with real carrier tracking services.
+- Physical GPS tracking integration.
+- More advanced notification services.
+- Additional shipment analytics.
+- Further improvements to API integrations.
+
+For additional information, see `docs/LIMITATIONS.md`.
+
+## 15. Project Purpose
+
+CargoTrace was developed as a Web Programming 2 final project to demonstrate the implementation of a Laravel-based web application, database management, REST API development, authentication and authorization, shipment tracking, external API integration, automated testing, and application deployment.
