@@ -1,21 +1,22 @@
-# Panduan Menjalankan CargoTrace di Windows
+
+
+# PANDUAN MENJALANKAN CARGOTRACE DI WINDOWS
 
 ## 1. Persyaratan Sistem
 
-Sebelum menjalankan CargoTrace, pastikan laptop sudah memiliki:
+Sebelum menjalankan aplikasi CargoTrace, pastikan perangkat sudah memiliki:
 
 - Windows 10 atau Windows 11.
-- PHP versi 8.2 atau lebih baru.
+- PHP versi 8.2 atau lebih baru (PHP 8.3 direkomendasikan).
 - Composer.
 - MySQL 8.
 - Git.
 - Koneksi internet.
+- XAMPP atau Laragon untuk menjalankan MySQL.
 
-XAMPP atau Laragon dapat digunakan untuk menyediakan PHP dan MySQL.
+## 2. Clone Repository
 
-## 2. Persiapan Project
-
-Buka Command Prompt atau terminal Visual Studio Code, kemudian jalankan perintah:
+Buka CMD atau Terminal, kemudian jalankan perintah:
 
 ```bash
 git clone https://github.com/tiara250180041/cargotrace.git
@@ -27,35 +28,36 @@ Masuk ke folder project:
 cd cargotrace
 ```
 
-Pastikan folder tersebut berisi file `artisan` dan `composer.json`.
-
 ## 3. Install Dependencies
 
-Jalankan perintah berikut:
+Jalankan perintah berikut untuk menginstal seluruh kebutuhan Laravel:
 
 ```bash
 composer install
 ```
 
-Tunggu hingga proses instalasi selesai.
+Tunggu sampai proses instalasi selesai.
 
-## 4. Konfigurasi Environment
+## 4. Membuat File Environment
 
-Buat file `.env` berdasarkan file contoh yang tersedia:
+Salin file `.env.example` menjadi `.env` menggunakan perintah:
 
 ```bash
 copy .env.example .env
 ```
 
-File `.env` digunakan untuk menyimpan konfigurasi aplikasi dan database.
-
 ## 5. Membuat Database
 
 1. Jalankan MySQL melalui XAMPP atau Laragon.
-2. Buka phpMyAdmin melalui browser.
-3. Buat database baru dengan nama `cargotrace`.
+2. Buka phpMyAdmin.
+3. Buat database baru dengan nama:
+
+```text
+cargotrace
+```
+
 4. Buka file `.env` pada folder project.
-5. Sesuaikan konfigurasi database berikut:
+5. Sesuaikan konfigurasi database:
 
 ```env
 DB_CONNECTION=mysql
@@ -66,7 +68,7 @@ DB_USERNAME=root
 DB_PASSWORD=
 ```
 
-Sesuaikan username dan password dengan konfigurasi MySQL pada laptop masing-masing.
+Sesuaikan username dan password apabila konfigurasi MySQL pada perangkat berbeda.
 
 ## 6. Generate Application Key
 
@@ -80,47 +82,47 @@ Perintah ini digunakan untuk membuat application key Laravel.
 
 ## 7. Menjalankan Migration dan Seeder
 
-Jalankan:
+Jalankan perintah:
 
 ```bash
 php artisan migrate --seed
 ```
 
-Perintah tersebut digunakan untuk membuat tabel database dan memasukkan data awal yang disediakan oleh project.
+Perintah tersebut digunakan untuk membuat tabel database sekaligus mengisi data awal dan akun demo.
 
 ## 8. Menjalankan Aplikasi
 
-Jalankan server Laravel menggunakan perintah:
+Jalankan server Laravel menggunakan:
 
 ```bash
 php artisan serve
 ```
 
-Jika berhasil, aplikasi dapat dibuka melalui browser dengan alamat:
+Setelah berhasil, buka browser dan akses:
 
+```text
 http://127.0.0.1:8000
+```
 
-Pastikan terminal tetap berjalan selama aplikasi digunakan.
+Aplikasi CargoTrace dapat digunakan melalui browser.
 
 ## 9. Akun Demo
 
-CargoTrace menyediakan akun demo berikut:
+Berikut akun demo yang tersedia setelah menjalankan seeder:
 
-| Role | Email |
-|---|---|
-| Administrator | admin@cargotrace.test |
-| Logistics Operator | operator@cargotrace.test |
-| Customer | customer@cargotrace.test |
+| Role | Email | Password |
+|---|---|---|
+| Administrator | admin@cargotrace.test | password |
+| Operator 1 | operator@cargotrace.test | password |
+| Operator 2 | operator2@cargotrace.test | password |
+| Customer 1 | customer@cargotrace.test | password |
+| Customer 2 | dewi@cargotrace.test | password |
+| Customer 3 | eko@cargotrace.test | password |
+| Customer 4 | fiona@cargotrace.test | password |
 
-Password untuk seluruh akun demo:
+Akun demo digunakan untuk mencoba fitur aplikasi berdasarkan hak akses masing-masing role.
 
-```text
-password
-```
-
-Akun tersebut digunakan untuk demonstrasi dan pengujian aplikasi.
-
-## 10. Menjalankan Automated Test
+## 10. Menjalankan Automated Tests
 
 Untuk menjalankan pengujian aplikasi, gunakan perintah:
 
@@ -128,60 +130,59 @@ Untuk menjalankan pengujian aplikasi, gunakan perintah:
 php artisan test
 ```
 
-Pengujian dilakukan menggunakan PHPUnit dan Laravel Testing Framework.
+Perintah tersebut digunakan untuk menjalankan pengujian otomatis yang tersedia pada folder `tests`.
 
-## 11. Mengatasi Masalah Umum
+## 11. Troubleshooting
 
-**PHP tidak dikenali**
+**A. Composer tidak dikenali**
 
-Pastikan PHP sudah terinstal dan lokasi folder PHP sudah ditambahkan ke Environment Variables (PATH) Windows.
+Pastikan Composer sudah terinstal dan sudah ditambahkan ke PATH Windows.
 
-**Composer tidak dikenali**
+**B. PHP tidak dikenali**
 
-Pastikan Composer sudah terinstal dengan benar. Tutup dan buka kembali terminal setelah instalasi.
+Pastikan PHP sudah terinstal dan folder PHP sudah ditambahkan ke PATH Windows.
 
-**Database connection error**
+**C. Database connection error**
 
-Pastikan MySQL sedang berjalan dan konfigurasi database pada file `.env` sudah sesuai.
+Periksa apakah MySQL sudah berjalan dan konfigurasi database pada file `.env` sudah benar.
 
-**Application key belum tersedia**
+**D. Application key belum tersedia**
 
-Jalankan kembali:
+Jalankan kembali perintah:
 
 ```bash
 php artisan key:generate
 ```
 
-**Port 8000 sedang digunakan**
+**E. Dependencies belum tersedia**
 
-Jalankan Laravel menggunakan port lain:
+Jalankan kembali:
 
 ```bash
-php artisan serve --port=8001
+composer install
 ```
 
-Kemudian buka:
+**F. Database belum memiliki tabel**
 
-http://127.0.0.1:8001
+Jalankan:
+
+```bash
+php artisan migrate --seed
+```
 
 ## 12. Catatan Penting
 
-- Jangan menghapus file penting seperti `.env.example`, `composer.json`, dan `composer.lock`.
-- Jangan mengunggah file `.env` atau password database ke repository publik.
-- Pastikan database sudah dibuat sebelum menjalankan migration.
-- Jangan menjalankan perintah `php artisan migrate:fresh` pada database produksi karena perintah tersebut dapat menghapus tabel dan data yang ada.
-- Pastikan seluruh dependencies sudah terinstal sebelum menjalankan aplikasi.
+- Jangan mengunggah file `.env` ke GitHub karena berisi konfigurasi lingkungan aplikasi.
+- Gunakan file `.env.example` sebagai contoh konfigurasi.
+- Jangan menjalankan perintah `php artisan migrate:fresh` pada database produksi karena perintah tersebut dapat menghapus tabel dan data.
+- Pastikan konfigurasi database sesuai dengan perangkat yang digunakan.
 
 ## 13. Informasi Project
 
-**Nama Project:** CargoTrace — Global Shipment Visibility & Tracking Platform
+- Nama Project: CargoTrace
+- Framework: Laravel 12
+- Bahasa Pemrograman: PHP
+- Database: MySQL
+- Repository: https://github.com/tiara250180041/cargotrace
+- Deployment: https://cargotrace-production-91013eb6.up.railway.app
 
-**Framework:** Laravel 12
-
-**Bahasa Pemrograman:** PHP
-
-**Database:** MySQL
-
-**Repository GitHub:** https://github.com/tiara250180041/cargotrace
-
-**Live Application:** https://cargotrace-production-91013eb6.up.railway.app
