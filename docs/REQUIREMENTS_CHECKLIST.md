@@ -1,4 +1,6 @@
-# Requirements checklist (UAS brief, slides 1-25)
+
+
+# Requirements checklist (UAS brief, slides 1–25)
 
 Every mandatory item of the lecturer's brief and where it lives in this project. "Test" names an automated test (`php artisan test`).
 
@@ -23,16 +25,19 @@ Every mandatory item of the lecturer's brief and where it lives in this project.
 | 17 | Stack: Laravel 12, Blade, Tailwind, vanilla JS + Fetch, MySQL, Eloquent, Sanctum, HTTP Client, Leaflet, Chart.js (14) | Done | `composer.json`, layouts |
 | 18 | Architecture: services separate from controllers (15) | Done | `ShipmentService`, `TrackingService`, `EtaService`, `ExceptionService`, + Map/Weather/News services; `docs/ARCHITECTURE.md` |
 | 19 | Security: hashing, auth middleware, validation, CSRF/XSS/SQLi, mass assignment, no secrets in repo (16) | Done | `$fillable`, Form Requests, `.env.example`, `.gitignore`; `SecurityTest` |
-| 20 | Tests: auth, shipment CRUD + authorization, tracking + invalid transitions, ETA rules; how to run in README (16) | Done | 134 tests; README "Testing" |
+| 20 | Tests: auth, shipment CRUD + authorization, tracking + invalid transitions, ETA rules; how to run in README (16) | Done | **145 tests passed (1,994 assertions)**; README "Testing"; command: `php artisan test` |
 | 21 | Docs: English README, ERD + data dictionary, architecture, API docs, test evidence, limitations, attribution (18) | Done | `README.md`, `docs/` |
 | 22 | Group scenario parameters (threshold, route, KPI, exception) (20, 23) | Parameterised | `.env` `DELAY_THRESHOLD_HOURS`; dashboard shows all three KPIs - set your group's values |
 | 23 | Migrations + seeders, demo data consistent (22) | Done | `php artisan migrate:fresh --seed`; `DemoSeeder` |
 
 ## Items that only YOU can finish (cannot be done inside a ZIP)
+
 - Public GitHub repository with meaningful, gradual commit history (slides 2, 18, 20).
 - Live deployment URL + demo account (slides 18, 22, 24) - see `docs/DEPLOY.md`.
 - Your own group's parameters from the lecturer (slide 23) in `.env`.
 - Understanding the code for the code-ownership interview (slide 19).
 
 ## Extra features beyond the brief
+
 Air / Sea / Land transport modes, live vehicle map with search, worldwide weather explorer (hourly + 7-day), currency converter, live real-news page with photos, animated login.
+
