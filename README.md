@@ -42,7 +42,7 @@ Add your own screenshots to `docs/screenshots/` using the filenames shown below.
 
 ### Shipment Tracking and Map
 
-![CargoTrace Shipment Tracking and Map](docs/screenshots/tracking-map.png)
+![CargoTrace Shipment tracking and Map](docs/screenshots/tracking-map.png)
 
 ## 3. Key Features
 
