@@ -1,48 +1,79 @@
+
 # Architecture
+
+## System Architecture
 
 ```mermaid
 flowchart LR
-    B[Browser<br/>Blade + Tailwind + Fetch] --> R[Routes + Middleware<br/>auth, role, throttle, CSRF]
-    API[API client<br/>Postman / Sanctum token] --> R
-    R --> C[Controllers<br/>Web + Api: HTTP only]
-    C --> FR[Form Requests<br/>validation]
-    C --> P[Policies<br/>authorization]
+    B[Browser<br/>Blade + Tailwind + Fetch] --> WR[Web Routes + Middleware<br/>web, auth, role, CSRF]
+    API[Postman / API Client<br/>Sanctum Token] --> AR[API Routes + Middleware<br/>auth:sanctum, role, throttle]
+
+    WR --> C[Controllers<br/>Web + API]
+    AR --> C
+
+    C --> FR[Form Requests<br/>Input Validation]
+    C --> P[Policies<br/>Record Authorization]
     C --> SVC
-    subgraph SVC[Service layer]
+
+    subgraph SVC[Service Layer]
       SS[ShipmentService]
       TS[TrackingService]
       ES[EtaService]
       XS[ExceptionService]
       DS[DashboardService]
-      NS[NotificationService / AuditLogger]
+      NS[NotificationService]
+      AL[AuditLogger]
     end
-    SVC --> M[Eloquent models]
-    M --> DB[(MySQL)]
-    SVC --> G[GeocodingService] --> N1[Nominatim API]
-    SVC --> W[WeatherService] --> N2[Open-Meteo API]
+
+    SVC --> M[Eloquent Models]
+    M --> DB[(MySQL Database)]
+
+    SVC --> G[GeocodingService]
+    G --> N1[Nominatim API]
+
+    SVC --> W[WeatherService]
+    W --> N2[Open-Meteo API]
 ```
 
 ## Layers
 
 | Layer | Location | Responsibility |
 |---|---|---|
-| Routes / middleware | `routes/`, `app/Http/Middleware` | URL map, authentication, role check, rate limiting |
-| Controllers | `app/Http/Controllers/{Web,Api}` | Receive request, authorize, call a service, return view/JSON |
-| Form Requests | `app/Http/Requests` | Input validation (shared by web and API) |
-| Policies | `app/Policies` | Record-level authorization (ownership, terminal shipments) |
-| Services | `app/Services` | Business rules and DB transactions |
-| Enums | `app/Enums` | State machines (`ShipmentStatus`, `ExceptionStatus`) and fixed value sets |
-| Models | `app/Models` | Relationships, casts, scopes (`visibleTo`, `filter`) |
-| Resources | `app/Http/Resources` | JSON shape of the API |
+| Routes / middleware | `routes/`, `app/Http/Middleware` | URL mapping, authentication, role checks, and rate limiting |
+| Controllers | `app/Http/Controllers/{Web,Api}` | Receive requests, authorize actions, call services, and return views or JSON |
+| Form Requests | `app/Http/Requests` | Validate incoming request data |
+| Policies | `app/Policies` | Record-level authorization and ownership checks |
+| Services | `app/Services` | Business rules and database transactions |
+| Enums | `app/Enums` | Shipment and exception status definitions |
+| Models | `app/Models` | Database relationships, casts, and query scopes |
+| Resources | `app/Http/Resources` | Standardize API JSON responses |
 
-## Key flows
+## External Integrations
 
-**Add tracking event** — `POST /api/shipments/{id}/tracking` → `StoreTrackingEventRequest` (format) → `ShipmentPolicy::addTracking`
-→ `TrackingService::addEvent` (transaction + row lock → validate transition → validate time order → insert event →
-update shipment → `EtaService::apply` → audit log → notifications).
+| Integration | Service | Provider | Purpose |
+|---|---|---|---|
+| Geocoding | `GeocodingService` | Nominatim | Convert location queries into geographic coordinates |
+| Weather | `WeatherService` | Open-Meteo | Retrieve weather information for shipment locations |
 
-**Delay calculation** — `EtaService::assessShipment`: delivered → compare *actual* vs expected; otherwise compare
-*ETA* (or *now* if the ETA has already passed) vs expected; severity by configured thresholds.
+External API requests should handle connection failures, timeouts, and unsuccessful responses.
 
-**Authorization** — three independent checks: (1) route middleware `role:`; (2) policy per record (`Gate::authorize`);
-(3) query scope `Shipment::visibleTo($user)` on every list so customers can never fetch other customers' rows.
+## Key Flows
+
+**Add tracking event**
+
+`POST /api/shipments/{id}/tracking` → `StoreTrackingEventRequest` → `ShipmentPolicy::addTracking` → `TrackingService::addEvent`.
+
+The service performs a database transaction, locks the shipment row, validates the status transition and event time, inserts the tracking event, updates the shipment status, applies ETA calculations, and records audit logs and notifications.
+
+**Delay calculation**
+
+`EtaService::assessShipment` evaluates whether a shipment is delayed by comparing its actual arrival time or estimated arrival time against the expected arrival time. Delay severity is determined using configured thresholds.
+
+**Authorization**
+
+Authorization uses multiple checks:
+1. Route middleware checks authentication and user roles.
+2. Policies authorize access to individual records.
+3. `Shipment::visibleTo($user)` restricts shipment queries according to user ownership and role.
+
+These checks help prevent customers from accessing shipments belonging to other customers.

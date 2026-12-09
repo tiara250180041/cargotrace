@@ -1,3 +1,4 @@
+
 <?php
 
 use App\Http\Controllers\Web\AuditLogController;
@@ -31,6 +32,10 @@ Route::middleware('auth')->group(function () {
     Route::post('logout', [AuthController::class, 'logout'])->name('logout');
     Route::get('dashboard', DashboardController::class)->name('dashboard');
 
+    // Profil pengguna (Admin, Operator, dan Pelanggan)
+    Route::get('profile', [UserController::class, 'profile'])->name('profile.edit');
+    Route::put('profile', [UserController::class, 'updateProfile'])->name('profile.update');
+
     // Shipments (authorization is enforced by ShipmentPolicy inside each action)
     Route::resource('shipments', ShipmentController::class);
     Route::post('shipments/{shipment}/tracking', [TrackingController::class, 'store'])->name('shipments.tracking.store');
@@ -46,7 +51,7 @@ Route::middleware('auth')->group(function () {
     Route::get('currency/rates', [ExternalDataController::class, 'currencyRates'])->name('currency.rates');
     Route::get('currency', [ExternalDataController::class, 'currency'])->name('currency.convert');
 
-    // News: real, live headlines (RSS + Bing/Google News search) with the publishers' own photos.
+    // News: real, live headlines
     Route::get('news', [LiveNewsController::class, 'index'])->name('news.index');
 
     // JSON for the maps (session-authenticated)

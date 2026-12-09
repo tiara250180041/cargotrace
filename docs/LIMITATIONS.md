@@ -1,29 +1,77 @@
-# Known limitations & future work
+# Known Limitations & Future Work
 
-* Tailwind CSS, Leaflet and Chart.js are loaded from public CDNs (no Node build step). For production, compile Tailwind
-  and self-host the libraries; the app needs internet access for these assets and for map tiles.
-* No real carrier/port/customs integration and no GPS devices (out of scope). Positions are entered by operators.
-* Geocoding uses the public Nominatim service (max ~1 request/second, usage policy applies). Weather uses Open-Meteo's
-  free non-commercial tier and is informational only.
-* Email notifications are optional and off by default (`EMAIL_NOTIFICATIONS`); they are sent synchronously (no queue) and the default mailer only writes to the log.
-* Delay status is recomputed on changes and hourly by the scheduler; a cron entry for `schedule:run` is required.
-* The dashboard averages exception resolution time in PHP (fine at this scale; use SQL aggregates for big data).
-* Single time zone (`APP_TIMEZONE`, default UTC); no per-user time zone.
-* Future work: email/webhook notifications, CSV import, per-carrier SLAs, multi-leg routes, REST API versioning, pagination of
-  audit log filters, browser (Dusk) tests.
+## 1. Current Limitations
 
-* Exchange rates come from the free ExchangeRate-API tier (updated about once a day) and are informational, not financial advice. Weather for all countries is taken at each country's capital city only (coordinates in `config/countries.php`, written by hand: small inaccuracies are possible).
+### Frontend Assets and Internet Access
 
-- Posisi "real-time" = event tracking terakhir yang punya koordinat (bukan GPS langsung); peta memperbarui tiap 20 detik.
-- Artikel News adalah konten demo; ilustrasi adalah karya orisinal.
-- Pencarian alamat di peta memakai Nominatim (butuh internet; lokasi tersimpan tetap dicari tanpa internet).
+- Tailwind CSS, Leaflet, and Chart.js are loaded from public CDNs without a Node.js build step.
+- Production deployment should compile Tailwind CSS and consider self-hosting frontend libraries.
+- The application requires internet access to load CDN assets, external map tiles, and external API data.
 
-- Live news needs internet; RSS feeds can change or be rate limited. Pictures are hotlinked from publishers (fallback: illustrated cover).
-- Search covers any topic through Bing/Google News RSS, but it is not a full archive of every article in the world.
-- Map tiles from OpenStreetMap/Esri are free public servers (usage policy applies); buildings are visible at max zoom where the provider has data.
+### Shipment Tracking and Logistics Integration
 
-- News butuh internet. Jika semua sumber gagal, halaman menampilkan pesan, bukan berita contoh.
-- Foto di-hotlink dari penerbit; sebagian situs bisa memblokir pengambilan og:image sehingga artikelnya dilewati.
+- The application does not have direct integration with real carriers, ports, or customs systems.
+- No physical GPS devices are connected to the application.
+- Shipment positions are entered through tracking events by authorized operators.
+- The displayed real-time position represents the latest tracking event containing valid coordinates, not continuous GPS tracking.
+- The map refreshes its displayed tracking information every 20 seconds.
 
-- Weather for a house address is the model grid cell around it (Open-Meteo, ~1-11 km), not a sensor on that roof.
-- Place search for tiny villages / exact house numbers depends on OpenStreetMap coverage.
+### External Services
+
+- Geocoding uses the public Nominatim service. Its usage policy and rate limits apply, including approximately one request per second.
+- Weather information is provided by Open-Meteo's free non-commercial service and is intended for informational purposes only.
+- Weather for a specific address represents the surrounding model grid cell, approximately 1–11 km, rather than measurements from a sensor at that exact location.
+- Place searches for small villages and exact house numbers depend on OpenStreetMap data coverage.
+- Currency exchange rates use the free ExchangeRate-API tier, which is updated approximately once per day. Rates are informational and may not reflect real-time market prices.
+- Weather information for countries is based on manually configured capital-city coordinates in `config/countries.php`. Minor location inaccuracies are possible.
+
+### Maps
+
+- Map tiles are provided by public OpenStreetMap and Esri services. Their availability and usage policies apply.
+- Building details are visible only at higher zoom levels and where supported by the map provider.
+- Address searches require an internet connection, while previously stored locations remain available in the application.
+
+### News
+
+- The News feature requires an internet connection and depends on external RSS feeds, which may change or become rate-limited.
+- News articles are retrieved from sources such as Bing News and Google News RSS. The search is not a complete archive of all published articles.
+- Article images are loaded from publisher websites. Some publishers may block image retrieval, causing certain articles to be skipped.
+- If all news sources fail, the application displays an error or availability message instead of sample news.
+- Illustrations used as fallback covers are original artwork.
+
+### Notifications and Scheduling
+
+- Email notifications are optional and disabled by default through `EMAIL_NOTIFICATIONS`.
+- Email notifications are sent synchronously without a queue.
+- The default mail configuration writes email messages to application logs.
+- Delay information is recalculated when relevant shipment data changes and periodically through the hourly scheduler.
+- A server cron entry running `schedule:run` is required for scheduled delay updates.
+
+### Dashboard and Time Zone
+
+- The dashboard calculates average exception resolution time in PHP. This is sufficient for the current application scale, but SQL aggregation would be more efficient for larger datasets.
+- The application uses a single configured time zone through `APP_TIMEZONE`, with UTC as the default.
+- Individual user time zones are not supported.
+
+## 2. Future Work
+
+The following improvements may be considered in future development:
+
+1. Integrate directly with carrier, port, and customs systems.
+2. Support GPS devices for continuous shipment location updates.
+3. Introduce queued email notifications and webhook integrations.
+4. Add CSV shipment import functionality.
+5. Implement service-level agreements (SLAs) for individual carriers.
+6. Support multi-leg shipment routes.
+7. Introduce REST API versioning.
+8. Improve audit log filtering and pagination.
+9. Add browser-based automated tests using Laravel Dusk.
+10. Compile and optimize frontend assets for production deployment.
+11. Use SQL aggregation for dashboard statistics as data volume increases.
+12. Support individual user time zones.
+
+## 3. Conclusion
+
+CargoTrace provides shipment management, tracking history, ETA and delay assessment, exception handling, dashboards, maps, and external information services. However, some capabilities depend on public external services, operator-entered tracking information, and scheduled application tasks.
+
+The limitations described above define the current scope of the application and provide a basis for future improvements.

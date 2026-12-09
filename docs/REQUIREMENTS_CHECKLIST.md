@@ -1,6 +1,5 @@
 
-
-# Requirements checklist (UAS brief, slides 1–25)
+# Requirements Checklist (UAS Brief, Slides 1–25)
 
 Every mandatory item of the lecturer's brief and where it lives in this project. "Test" names an automated test (`php artisan test`).
 
@@ -19,7 +18,7 @@ Every mandatory item of the lecturer's brief and where it lives in this project.
 | 11 | Dashboard from the database: totals, in transit, delivered, delayed, open exceptions, by status/carrier, rates (10) | Done | `DashboardService`, Chart.js; `DashboardAndWebTest` |
 | 12 | Search/filter: number, status, carrier, origin, destination, date range, delay status, sorting, server-side pagination (10) | Done | `ShipmentFilterRequest`, `Shipment` scopes; `ShipmentApiTest` |
 | 13 | In-app notifications (email advanced) + audit log of important changes with actor/action/time/entity (10) | Done | `NotificationService`, `ShipmentNotificationMail`, `AuditLogger`, Audit Log page |
-| 14 | Data model: users, shipments, shipment_items, carriers, locations, tracking_events, shipment_exceptions, notifications, audit_logs with FK, unique, indexes (11) | Done | `database/migrations`, `docs/ERD.md` |
+| 14 | Data model: users, shipments, shipment_items, carriers, locations, tracking_events, shipment_exceptions, notifications, audit_logs, payments with foreign keys, unique constraints, and indexes (11) | Done | `database/migrations`, `docs/ERD.md` |
 | 15 | REST API endpoints listed in slide 12 (auth, shipments CRUD, tracking, carriers, locations, exceptions) (12) | Done | `routes/api.php`; Postman collection `postman/` |
 | 16 | JSON, 200/201/401/403/404/422, pagination, filters, no stack traces, Postman collection (13) | Done | Consistent error format in `bootstrap/app.php`; `SecurityTest` |
 | 17 | Stack: Laravel 12, Blade, Tailwind, vanilla JS + Fetch, MySQL, Eloquent, Sanctum, HTTP Client, Leaflet, Chart.js (14) | Done | `composer.json`, layouts |
@@ -30,14 +29,13 @@ Every mandatory item of the lecturer's brief and where it lives in this project.
 | 22 | Group scenario parameters (threshold, route, KPI, exception) (20, 23) | Parameterised | `.env` `DELAY_THRESHOLD_HOURS`; dashboard shows all three KPIs - set your group's values |
 | 23 | Migrations + seeders, demo data consistent (22) | Done | `php artisan migrate:fresh --seed`; `DemoSeeder` |
 
-## Items that only YOU can finish (cannot be done inside a ZIP)
+## Items That Only YOU Can Finish (Cannot Be Done Inside a ZIP)
 
 - Public GitHub repository with meaningful, gradual commit history (slides 2, 18, 20).
 - Live deployment URL + demo account (slides 18, 22, 24) - see `docs/DEPLOY.md`.
 - Your own group's parameters from the lecturer (slide 23) in `.env`.
 - Understanding the code for the code-ownership interview (slide 19).
 
-## Extra features beyond the brief
+## Extra Features Beyond the Brief
 
 Air / Sea / Land transport modes, live vehicle map with search, worldwide weather explorer (hourly + 7-day), currency converter, live real-news page with photos, animated login.
-

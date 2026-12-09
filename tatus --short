@@ -1,0 +1,21 @@
+warning: in the working copy of 'app/Http/Controllers/Web/UserController.php', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/ARCHITECTURE.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/ATTRIBUTION.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/DEPLOY.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/ERD.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/LIMITATIONS.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/TEST_EVIDENCE.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'resources/views/layouts/app.blade.php', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'routes/web.php', LF will be replaced by CRLF the next time Git touches it
+ README.md                                   | 106 [32m++++++[m[31m----[m
+ app/Http/Controllers/Web/UserController.php | 102 [32m+++++++++[m[31m-[m
+ docs/ARCHITECTURE.md                        |  93 [32m++++++[m[31m---[m
+ docs/ATTRIBUTION.md                         |  67 [32m++++[m[31m---[m
+ docs/DEPLOY.md                              | 170 [32m+++++++++++++[m[31m---[m
+ docs/ERD.md                                 |  12 [32m++[m
+ docs/LIMITATIONS.md                         | 106 [32m+++++++[m[31m---[m
+ docs/REQUIREMENTS_CHECKLIST.md              |  10 [32m+[m[31m-[m
+ docs/TEST_EVIDENCE.md                       | 289 [32m+++++++++++++++++[m[31m-----------[m
+ resources/views/layouts/app.blade.php       | 223 [32m++++++++++++++++++[m[31m---[m
+ routes/web.php                              |   7 [32m+[m[31m-[m
+ 11 files changed, 867 insertions(+), 318 deletions(-)

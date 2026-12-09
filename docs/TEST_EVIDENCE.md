@@ -1,12 +1,37 @@
-# Test evidence
 
-Command: `php artisan test` (PHP 8.3, Laravel 12, in-memory SQLite). Result: **Tests:    145 passed (1994 assertions)**
+# Test Evidence
 
-Also verified manually over HTTP on a freshly seeded database: web login, every page returns 200 for the admin account,
-the REST API returns 200/401/404/422 in the documented JSON format, and the container entrypoint
-(`docker/entrypoint.sh`) migrates, seeds once and serves.
+## 1. Automated Test Summary
 
-```
+The project was tested using Laravel's automated test suite.
+
+| Item | Result |
+|---|---|
+| Test command | `php artisan test` |
+| Framework | Laravel 12 |
+| PHP version | PHP 8.3 |
+| Database for tests | In-memory SQLite |
+| Tests passed | 145 |
+| Assertions passed | 1,994 |
+| Duration | 2.90 seconds |
+| Overall result | PASS |
+
+**Test result: 145 passed (1,994 assertions).**
+
+## 2. Manual HTTP Verification
+
+The following manual HTTP checks are recorded as verified on a freshly seeded database:
+
+- Web login works.
+- All application pages return HTTP 200 for the administrator account.
+- REST API responses include HTTP 200, 401, 404, and 422 using the documented JSON format.
+- The Docker container entrypoint (`docker/entrypoint.sh`) runs migrations, seeds the database once, and starts the application.
+
+## 3. Automated Test Details
+
+The following output records the automated test results.
+
+```text
 PASS  Tests\Unit\EtaServiceTest
   ✓ eta equal to expected is on time
   ✓ early arrival is on time
@@ -21,8 +46,8 @@ PASS  Tests\Unit\EtaServiceTest
   ✓ reason explains the values used
   ✓ format duration
 
-   PASS  Tests\Unit\ShipmentStatusTest
-  ✓ valid happy path transitions                                         0.01s  
+PASS  Tests\Unit\ShipmentStatusTest
+  ✓ valid happy path transitions
   ✓ invalid transitions are rejected with data set "skip booking"
   ✓ invalid transitions are rejected with data set "skip to delivered"
   ✓ invalid transitions are rejected with data set "backwards"
@@ -33,112 +58,144 @@ PASS  Tests\Unit\EtaServiceTest
   ✓ terminal statuses
   ✓ exception status flow
 
-   PASS  Tests\Feature\AuthApiTest
-  ✓ register creates a customer and returns a token                      0.21s  
-  ✓ register cannot choose the admin role                                0.02s  
-  ✓ register validation errors return 422                                0.02s  
-  ✓ login with valid credentials returns a token                         0.03s  
-  ✓ login with invalid credentials returns 401                           0.02s  
-  ✓ disabled user cannot login                                           0.02s  
-  ✓ protected endpoints require authentication                           0.02s  
-  ✓ token grants access and logout revokes it                            0.02s  
+PASS  Tests\Feature\AuthApiTest
+  ✓ register creates a customer and returns a token
+  ✓ register cannot choose the admin role
+  ✓ register validation errors return 422
+  ✓ login with valid credentials returns a token
+  ✓ login with invalid credentials returns 401
+  ✓ disabled user cannot login
+  ✓ protected endpoints require authentication
+  ✓ token grants access and logout revokes it
 
-   PASS  Tests\Feature\CurrencyAndCountryWeatherTest
-  ✓ converts rupiah to dollar and gives the inverse rate                 0.06s  
-  ✓ converts dollar to rupiah                                            0.02s  
-  ✓ same currency needs no external call                                 0.02s  
-  ✓ currency validation and auth                                         0.02s  
-  ✓ currency server error returns 503 without details                    0.02s  
-  ✓ currency timeout returns 503                                         0.01s  
-  ✓ currency empty rate returns 503                                      0.01s  
-  ✓ location weather success                                             0.02s  
-  ✓ location weather failure and unknown location                        0.02s  
-  ✓ weather and fx page lists every country                              0.04s  
-  ✓ countries dataset is consistent                                      0.01s  
-  ✓ bulk country weather uses one request and maps results by country    0.01s  
-  ✓ bulk country weather validation and failure                          0.01s  
-  ✓ rates for every country                                              0.01s  
-  ✓ tools page requires login                                            0.01s  
+PASS  Tests\Feature\CurrencyAndCountryWeatherTest
+  ✓ converts rupiah to dollar and gives the inverse rate
+  ✓ converts dollar to rupiah
+  ✓ same currency needs no external call
+  ✓ currency validation and auth
+  ✓ currency server error returns 503 without details
+  ✓ currency timeout returns 503
+  ✓ currency empty rate returns 503
+  ✓ location weather success
+  ✓ location weather failure and unknown location
+  ✓ weather and fx page lists every country
+  ✓ countries dataset is consistent
+  ✓ bulk country weather uses one request and maps results by country
+  ✓ bulk country weather validation and failure
+  ✓ rates for every country
+  ✓ tools page requires login
 
-   PASS  Tests\Feature\DashboardAndWebTest
-  ✓ dashboard api reflects database content                              0.05s  
-  ✓ dashboard is scoped for customers                                    0.04s  
-  ✓ guests are redirected to login                                       0.02s  
-  ✓ web login and logout                                                 0.22s  
-  ✓ web register creates customer                                        0.01s  
-  ✓ customer sees only own shipments in web                              0.04s  
-  ✓ admin only pages are forbidden for operators and customers           0.08s  
-  ✓ customer cannot post web tracking or exception                       0.03s  
-  ✓ admin cannot demote self and role change works for others            0.02s  
-  ✓ seeded demo data renders all pages for each role                     0.22s  
-  ✓ csv export and tracking lookup                                       0.11s  
-  ✓ demo data is consistent                                              0.10s  
-  ✓ web route names are not shadowed by api routes                       0.01s  
+PASS  Tests\Feature\DashboardAndWebTest
+  ✓ dashboard api reflects database content
+  ✓ dashboard is scoped for customers
+  ✓ guests are redirected to login
+  ✓ web login and logout
+  ✓ web register creates customer
+  ✓ customer sees only own shipments in web
+  ✓ admin only pages are forbidden for operators and customers
+  ✓ customer cannot post web tracking or exception
+  ✓ admin cannot demote self and role change works for others
+  ✓ seeded demo data renders all pages for each role
+  ✓ csv export and tracking lookup
+  ✓ demo data is consistent
+  ✓ web route names are not shadowed by api routes
 
-   PASS  Tests\Feature\EtaShipmentTest
-  ✓ in transit with late eta is delayed                                  0.02s  
-  ✓ in transit without eta and before expected is on time                0.01s  
-  ✓ overdue shipment becomes delayed as time passes                      0.01s  
-  ✓ delivered is judged by actual arrival                                0.01s  
-  ✓ cancelled shipments are never delayed                                0.01s  
+PASS  Tests\Feature\EtaShipmentTest
+  ✓ in transit with late eta is delayed
+  ✓ in transit without eta and before expected is on time
+  ✓ overdue shipment becomes delayed as time passes
+  ✓ delivered is judged by actual arrival
+  ✓ cancelled shipments are never delayed
 
-   PASS  Tests\Feature\ExceptionApiTest
-  ✓ operator can report an exception                                     0.02s  
-  ✓ exception validation                                                 0.02s  
-  ✓ status flow and resolution time                                      0.02s  
-  ✓ customer can read own exceptions but not change them                 0.02s  
+PASS  Tests\Feature\ExceptionApiTest
+  ✓ operator can report an exception
+  ✓ exception validation
+  ✓ status flow and resolution time
+  ✓ customer can read own exceptions but not change them
 
-   PASS  Tests\Feature\ExternalApiTest
-  ✓ geocoding success                                                    0.01s  
-  ✓ geocoding empty result is handled                                    0.01s  
-  ✓ geocoding server error returns 503 without leaking details           0.01s  
-  ✓ geocoding timeout returns 503                                        0.01s  
-  ✓ geocoding is staff only and validated                                0.01s  
-  ✓ weather success uses latest position and is cached                   0.02s  
-  ✓ weather failure and empty data                                       0.02s  
-  ✓ weather respects shipment ownership                                  0.02s  
-  ✓ location without position returns message                            0.02s  
+PASS  Tests\Feature\ExternalApiTest
+  ✓ geocoding success
+  ✓ geocoding empty result is handled
+  ✓ geocoding server error returns 503 without leaking details
+  ✓ geocoding timeout returns 503
+  ✓ geocoding is staff only and validated
+  ✓ weather success uses latest position and is cached
+  ✓ weather failure and empty data
+  ✓ weather respects shipment ownership
+  ✓ location without position returns message
 
-   PASS  Tests\Feature\SecurityTest
-  ✓ passwords are hashed                                                 0.02s  
-  ✓ user password and token are hidden in json                           0.01s  
-  ✓ mass assignment cannot set protected user fields                     0.01s  
-  ✓ mass assignment cannot set protected shipment fields                 0.01s  
-  ✓ xss payload is escaped on the web page                               0.02s  
-  ✓ api errors never contain stack traces                                0.01s  
-  ✓ seed if empty command seeds once                                     0.10s  
+PASS  Tests\Feature\SecurityTest
+  ✓ passwords are hashed
+  ✓ user password and token are hidden in json
+  ✓ mass assignment cannot set protected user fields
+  ✓ mass assignment cannot set protected shipment fields
+  ✓ xss payload is escaped on the web page
+  ✓ api errors never contain stack traces
+  ✓ seed if empty command seeds once
 
-   PASS  Tests\Feature\ShipmentApiTest
-  ✓ operator can create a shipment                                       0.03s  
-  ✓ validation errors return 422                                         0.01s  
-  ✓ arrival must be after departure and locations must differ            0.02s  
-  ✓ customer cannot create a shipment                                    0.02s  
-  ✓ client cannot forge protected fields                                 0.02s  
-  ✓ customer only sees own shipments                                     0.05s  
-  ✓ staff sees all shipments with pagination                             0.08s  
-  ✓ search filter and sort                                               0.07s  
-  ✓ search is safe against sql injection                                 0.04s  
-  ✓ show includes delay reason                                           0.04s  
-  ✓ operator can update but status is not editable                       0.03s  
-  ✓ updating eta recalculates delay                                      0.03s  
-  ✓ operator cannot update a delivered shipment but admin can            0.03s  
-  ✓ only admin can delete                                                0.03s  
-  ✓ unknown shipment returns clean 404 json                              0.01s  
-  ✓ carriers and locations permissions                                   0.03s  
+PASS  Tests\Feature\ShipmentApiTest
+  ✓ operator can create a shipment
+  ✓ validation errors return 422
+  ✓ arrival must be after departure and locations must differ
+  ✓ customer cannot create a shipment
+  ✓ client cannot forge protected fields
+  ✓ customer only sees own shipments
+  ✓ staff sees all shipments with pagination
+  ✓ search filter and sort
+  ✓ search is safe against sql injection
+  ✓ show includes delay reason
+  ✓ operator can update but status is not editable
+  ✓ updating eta recalculates delay
+  ✓ operator cannot update a delivered shipment but admin can
+  ✓ only admin can delete
+  ✓ unknown shipment returns clean 404 json
+  ✓ carriers and locations permissions
 
-   PASS  Tests\Feature\TrackingApiTest
-  ✓ valid transition updates status and writes event                     0.03s  
-  ✓ invalid status transition is rejected                                0.02s  
-  ✓ unknown status value is rejected                                     0.03s  
-  ✓ terminal status cannot be changed                                    0.02s  
-  ✓ full lifecycle keeps history and timeline is chronological           0.04s  
-  ✓ event time cannot go back before latest event                        0.03s  
-  ✓ event time cannot be in the future                                   0.02s  
-  ✓ coordinates are validated                                            0.02s  
-  ✓ late delivery marks shipment delayed with severity                   0.02s  
-  ✓ customer cannot add events or see other timelines                    0.02s  
-  ✓ email notification is sent only when enabled                         0.03s  
+PASS  Tests\Feature\TrackingApiTest
+  ✓ valid transition updates status and writes event
+  ✓ invalid status transition is rejected
+  ✓ unknown status value is rejected
+  ✓ terminal status cannot be changed
+  ✓ full lifecycle keeps history and timeline is chronological
+  ✓ event time cannot go back before latest event
+  ✓ event time cannot be in the future
+  ✓ coordinates are validated
+  ✓ late delivery marks shipment delayed with severity
+  ✓ customer cannot add events or see other timelines
+  ✓ email notification is sent only when enabled
 
-  Tests:    145 passed (1994 assertions)
-  Duration: 2.90s
+Tests:    145 passed (1994 assertions)
+Duration: 2.90s
 ```
+
+## 4. Test Coverage Summary
+
+The automated tests cover the following application areas:
+
+- Authentication and API access control.
+- Shipment creation, updates, validation, filtering, and authorization.
+- Shipment status transitions and terminal statuses.
+- Tracking event history and chronological timelines.
+- ETA calculations, delay duration, and severity thresholds.
+- Shipment exception reporting and resolution.
+- Dashboard and web page behavior.
+- External API success, timeout, and failure handling.
+- Currency conversion and country weather features.
+- Security, password hashing, mass-assignment protection, and XSS handling.
+- Notifications and audit-related application behavior.
+
+## 5. How to Run the Tests
+
+Run the following command from the project root directory:
+
+```bash
+php artisan test
+```
+
+The test suite uses the configured testing environment and in-memory SQLite database.
+
+## 6. Conclusion
+
+Based on the recorded automated test output, the CargoTrace application passed 145 tests with 1,994 assertions in 2.90 seconds.
+
+The test suite covers the main application functionality, including authentication, shipment management, tracking, ETA and delay calculations, exceptions, dashboard behavior, external integrations, and security.

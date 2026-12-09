@@ -1,0 +1,339 @@
+﻿### 2026_01_01_000001_create_users_table.php
+
+database\migrations\2026_01_01_000001_create_users_table.php:11:     
+   Schema::create('users', function (Blueprint $table) {
+database\migrations\2026_01_01_000001_create_users_table.php:12:     
+       $table->id();
+database\migrations\2026_01_01_000001_create_users_table.php:13:     
+       $table->string('name');
+database\migrations\2026_01_01_000001_create_users_table.php:14:     
+       $table->string('email')->unique();
+database\migrations\2026_01_01_000001_create_users_table.php:15:     
+       $table->string('password');
+database\migrations\2026_01_01_000001_create_users_table.php:17:     
+       $table->string('role', 20)->default('customer')->index();
+database\migrations\2026_01_01_000001_create_users_table.php:18:     
+       $table->string('company')->nullable();
+database\migrations\2026_01_01_000001_create_users_table.php:19:     
+       $table->boolean('is_active')->default(true);
+database\migrations\2026_01_01_000001_create_users_table.php:20:     
+       $table->timestamp('email_verified_at')->nullable();
+database\migrations\2026_01_01_000001_create_users_table.php:21:     
+       $table->rememberToken();
+database\migrations\2026_01_01_000001_create_users_table.php:22:     
+       $table->timestamps();
+### 2026_01_01_000002_create_carriers_table.php
+database\migrations\2026_01_01_000002_create_carriers_table.php:11:  
+      Schema::create('carriers', function (Blueprint $table) {
+database\migrations\2026_01_01_000002_create_carriers_table.php:12:  
+          $table->id();
+database\migrations\2026_01_01_000002_create_carriers_table.php:13:  
+          $table->string('name');
+database\migrations\2026_01_01_000002_create_carriers_table.php:14:  
+          $table->string('code', 20)->unique();
+database\migrations\2026_01_01_000002_create_carriers_table.php:15:  
+          $table->string('contact_email')->nullable();
+database\migrations\2026_01_01_000002_create_carriers_table.php:16:  
+          $table->boolean('is_active')->default(true);
+database\migrations\2026_01_01_000002_create_carriers_table.php:17:  
+          $table->timestamps();
+### 2026_01_01_000003_create_locations_table.php
+database\migrations\2026_01_01_000003_create_locations_table.php:11: 
+       Schema::create('locations', function (Blueprint $table) {
+database\migrations\2026_01_01_000003_create_locations_table.php:12: 
+           $table->id();
+database\migrations\2026_01_01_000003_create_locations_table.php:13: 
+           $table->string('name');
+database\migrations\2026_01_01_000003_create_locations_table.php:14: 
+           $table->string('city');
+database\migrations\2026_01_01_000003_create_locations_table.php:15: 
+           $table->string('country');
+database\migrations\2026_01_01_000003_create_locations_table.php:16: 
+           $table->string('type', 20)->default('PORT'); // PORT | 
+AIRPORT | WAREHOUSE | CITY
+database\migrations\2026_01_01_000003_create_locations_table.php:17: 
+           $table->decimal('latitude', 10, 7);
+database\migrations\2026_01_01_000003_create_locations_table.php:18: 
+           $table->decimal('longitude', 10, 7);
+database\migrations\2026_01_01_000003_create_locations_table.php:19: 
+           $table->timestamps();
+database\migrations\2026_01_01_000003_create_locations_table.php:21: 
+           $table->unique(['name', 'city', 'country']);
+### 2026_01_01_000004_create_shipments_table.php
+database\migrations\2026_01_01_000004_create_shipments_table.php:11: 
+       Schema::create('shipments', function (Blueprint $table) {
+database\migrations\2026_01_01_000004_create_shipments_table.php:12: 
+           $table->id();
+database\migrations\2026_01_01_000004_create_shipments_table.php:13: 
+           $table->string('shipment_number', 40)->unique();
+database\migrations\2026_01_01_000004_create_shipments_table.php:14: 
+           $table->string('reference_number', 
+50)->nullable()->unique();
+database\migrations\2026_01_01_000004_create_shipments_table.php:17: 
+           $table->foreignId('customer_id')->constrained('users')->re
+strictOnDelete();
+database\migrations\2026_01_01_000004_create_shipments_table.php:18: 
+           $table->foreignId('carrier_id')->constrained('carriers')->
+restrictOnDelete();
+database\migrations\2026_01_01_000004_create_shipments_table.php:19: 
+           $table->foreignId('origin_id')->constrained('locations')->
+restrictOnDelete();
+database\migrations\2026_01_01_000004_create_shipments_table.php:20: 
+           $table->foreignId('destination_id')->constrained('location
+s')->restrictOnDelete();
+database\migrations\2026_01_01_000004_create_shipments_table.php:21: 
+           $table->foreignId('created_by')->nullable()->constrained('
+users')->nullOnDelete();
+database\migrations\2026_01_01_000004_create_shipments_table.php:23: 
+           $table->string('cargo_type', 30);
+database\migrations\2026_01_01_000004_create_shipments_table.php:24: 
+           $table->decimal('weight_kg', 12, 2);
+database\migrations\2026_01_01_000004_create_shipments_table.php:25: 
+           $table->decimal('volume_cbm', 10, 2)->nullable();
+database\migrations\2026_01_01_000004_create_shipments_table.php:27: 
+           $table->dateTime('expected_departure_at');
+database\migrations\2026_01_01_000004_create_shipments_table.php:28: 
+           $table->dateTime('expected_arrival_at');
+database\migrations\2026_01_01_000004_create_shipments_table.php:29: 
+           $table->dateTime('estimated_arrival_at')->nullable(); // 
+current ETA
+database\migrations\2026_01_01_000004_create_shipments_table.php:30: 
+           $table->dateTime('actual_arrival_at')->nullable();
+database\migrations\2026_01_01_000004_create_shipments_table.php:32: 
+           $table->string('current_status', 20)->default('CREATED');
+database\migrations\2026_01_01_000004_create_shipments_table.php:35: 
+           $table->boolean('is_delayed')->default(false);
+database\migrations\2026_01_01_000004_create_shipments_table.php:36: 
+           $table->unsignedInteger('delay_minutes')->default(0);
+database\migrations\2026_01_01_000004_create_shipments_table.php:37: 
+           $table->string('delay_severity', 10)->nullable();
+database\migrations\2026_01_01_000004_create_shipments_table.php:39: 
+           $table->timestamps();
+database\migrations\2026_01_01_000004_create_shipments_table.php:40: 
+           $table->softDeletes();
+database\migrations\2026_01_01_000004_create_shipments_table.php:42: 
+           $table->index('current_status');
+database\migrations\2026_01_01_000004_create_shipments_table.php:43: 
+           $table->index('is_delayed');
+database\migrations\2026_01_01_000004_create_shipments_table.php:44: 
+           $table->index('expected_departure_at');
+database\migrations\2026_01_01_000004_create_shipments_table.php:45: 
+           $table->index('expected_arrival_at');
+database\migrations\2026_01_01_000004_create_shipments_table.php:46: 
+           $table->index(['customer_id', 'current_status']);
+### 2026_01_01_000005_create_shipment_items_table.php
+database\migrations\2026_01_01_000005_create_shipment_items_table.php
+:11:        Schema::create('shipment_items', function (Blueprint 
+$table) {
+database\migrations\2026_01_01_000005_create_shipment_items_table.php
+:12:            $table->id();
+database\migrations\2026_01_01_000005_create_shipment_items_table.php
+:13:            
+$table->foreignId('shipment_id')->constrained()->cascadeOnDelete();
+database\migrations\2026_01_01_000005_create_shipment_items_table.php
+:14:            $table->string('description');
+database\migrations\2026_01_01_000005_create_shipment_items_table.php
+:15:            $table->unsignedInteger('quantity')->default(1);
+database\migrations\2026_01_01_000005_create_shipment_items_table.php
+:16:            $table->decimal('weight_kg', 12, 2)->nullable();
+database\migrations\2026_01_01_000005_create_shipment_items_table.php
+:17:            $table->timestamps();
+### 2026_01_01_000006_create_tracking_events_table.php
+database\migrations\2026_01_01_000006_create_tracking_events_table.ph
+p:12:        Schema::create('tracking_events', function (Blueprint 
+$table) {
+database\migrations\2026_01_01_000006_create_tracking_events_table.ph
+p:13:            $table->id();
+database\migrations\2026_01_01_000006_create_tracking_events_table.ph
+p:14:            
+$table->foreignId('shipment_id')->constrained()->cascadeOnDelete();
+database\migrations\2026_01_01_000006_create_tracking_events_table.ph
+p:15:            $table->foreignId('location_id')->nullable()->constr
+ained('locations')->nullOnDelete();
+database\migrations\2026_01_01_000006_create_tracking_events_table.ph
+p:16:            $table->foreignId('user_id')->nullable()->constraine
+d('users')->nullOnDelete();
+database\migrations\2026_01_01_000006_create_tracking_events_table.ph
+p:19:            $table->string('event_type', 20);
+database\migrations\2026_01_01_000006_create_tracking_events_table.ph
+p:20:            $table->string('status', 20); // shipment status at 
+the time of the event
+database\migrations\2026_01_01_000006_create_tracking_events_table.ph
+p:21:            $table->dateTime('occurred_at');
+database\migrations\2026_01_01_000006_create_tracking_events_table.ph
+p:22:            $table->decimal('latitude', 10, 7)->nullable();
+database\migrations\2026_01_01_000006_create_tracking_events_table.ph
+p:23:            $table->decimal('longitude', 10, 7)->nullable();
+database\migrations\2026_01_01_000006_create_tracking_events_table.ph
+p:24:            $table->text('description')->nullable();
+database\migrations\2026_01_01_000006_create_tracking_events_table.ph
+p:25:            $table->boolean('is_exception')->default(false);
+database\migrations\2026_01_01_000006_create_tracking_events_table.ph
+p:26:            $table->timestamps();
+database\migrations\2026_01_01_000006_create_tracking_events_table.ph
+p:28:            $table->index(['shipment_id', 'occurred_at']);
+### 2026_01_01_000007_create_shipment_exceptions_table.php
+database\migrations\2026_01_01_000007_create_shipment_exceptions_tabl
+e.php:11:        Schema::create('shipment_exceptions', function 
+(Blueprint $table) {
+database\migrations\2026_01_01_000007_create_shipment_exceptions_tabl
+e.php:12:            $table->id();
+database\migrations\2026_01_01_000007_create_shipment_exceptions_tabl
+e.php:13:            
+$table->foreignId('shipment_id')->constrained()->cascadeOnDelete();
+database\migrations\2026_01_01_000007_create_shipment_exceptions_tabl
+e.php:14:            $table->string('type', 30);
+database\migrations\2026_01_01_000007_create_shipment_exceptions_tabl
+e.php:15:            $table->string('severity', 10);
+database\migrations\2026_01_01_000007_create_shipment_exceptions_tabl
+e.php:16:            $table->string('status', 20)->default('OPEN');
+database\migrations\2026_01_01_000007_create_shipment_exceptions_tabl
+e.php:17:            $table->text('description')->nullable();
+database\migrations\2026_01_01_000007_create_shipment_exceptions_tabl
+e.php:18:            $table->text('resolution_note')->nullable();
+database\migrations\2026_01_01_000007_create_shipment_exceptions_tabl
+e.php:19:            $table->dateTime('detected_at');
+database\migrations\2026_01_01_000007_create_shipment_exceptions_tabl
+e.php:20:            $table->dateTime('resolved_at')->nullable();
+database\migrations\2026_01_01_000007_create_shipment_exceptions_tabl
+e.php:21:            $table->foreignId('reported_by')->nullable()->co
+nstrained('users')->nullOnDelete();
+database\migrations\2026_01_01_000007_create_shipment_exceptions_tabl
+e.php:22:            $table->foreignId('resolved_by')->nullable()->co
+nstrained('users')->nullOnDelete();
+database\migrations\2026_01_01_000007_create_shipment_exceptions_tabl
+e.php:23:            $table->timestamps();
+database\migrations\2026_01_01_000007_create_shipment_exceptions_tabl
+e.php:25:            $table->index('status');
+database\migrations\2026_01_01_000007_create_shipment_exceptions_tabl
+e.php:26:            $table->index(['shipment_id', 'status']);
+### 2026_01_01_000008_create_notifications_table.php
+database\migrations\2026_01_01_000008_create_notifications_table.php:
+11:        Schema::create('notifications', function (Blueprint 
+$table) {
+database\migrations\2026_01_01_000008_create_notifications_table.php:
+12:            $table->id();
+database\migrations\2026_01_01_000008_create_notifications_table.php:
+13:            
+$table->foreignId('user_id')->constrained()->cascadeOnDelete();
+database\migrations\2026_01_01_000008_create_notifications_table.php:
+14:            $table->foreignId('shipment_id')->nullable()->constrai
+ned()->cascadeOnDelete();
+database\migrations\2026_01_01_000008_create_notifications_table.php:
+15:            $table->string('type', 30);
+database\migrations\2026_01_01_000008_create_notifications_table.php:
+16:            $table->string('title');
+database\migrations\2026_01_01_000008_create_notifications_table.php:
+17:            $table->text('message');
+database\migrations\2026_01_01_000008_create_notifications_table.php:
+18:            $table->timestamp('read_at')->nullable();
+database\migrations\2026_01_01_000008_create_notifications_table.php:
+19:            $table->timestamps();
+database\migrations\2026_01_01_000008_create_notifications_table.php:
+21:            $table->index(['user_id', 'read_at']);
+### 2026_01_01_000009_create_audit_logs_table.php
+database\migrations\2026_01_01_000009_create_audit_logs_table.php:11:
+        Schema::create('audit_logs', function (Blueprint $table) {
+database\migrations\2026_01_01_000009_create_audit_logs_table.php:12:
+            $table->id();
+database\migrations\2026_01_01_000009_create_audit_logs_table.php:13:
+            $table->foreignId('user_id')->nullable()->constrained()->
+nullOnDelete();
+database\migrations\2026_01_01_000009_create_audit_logs_table.php:14:
+            $table->string('action', 50);
+database\migrations\2026_01_01_000009_create_audit_logs_table.php:15:
+            $table->string('entity_type', 100);
+database\migrations\2026_01_01_000009_create_audit_logs_table.php:16:
+            $table->unsignedBigInteger('entity_id')->nullable();
+database\migrations\2026_01_01_000009_create_audit_logs_table.php:17:
+            $table->json('old_values')->nullable();
+database\migrations\2026_01_01_000009_create_audit_logs_table.php:18:
+            $table->json('new_values')->nullable();
+database\migrations\2026_01_01_000009_create_audit_logs_table.php:19:
+            $table->string('ip_address', 45)->nullable();
+database\migrations\2026_01_01_000009_create_audit_logs_table.php:20:
+            $table->timestamp('created_at')->nullable();
+database\migrations\2026_01_01_000009_create_audit_logs_table.php:22:
+            $table->index(['entity_type', 'entity_id']);
+database\migrations\2026_01_01_000009_create_audit_logs_table.php:23:
+            $table->index('created_at');
+### 2026_01_01_000010_create_personal_access_tokens_table.php
+database\migrations\2026_01_01_000010_create_personal_access_tokens_t
+able.php:11:        Schema::create('personal_access_tokens', 
+function (Blueprint $table) {
+database\migrations\2026_01_01_000010_create_personal_access_tokens_t
+able.php:12:            $table->id();
+database\migrations\2026_01_01_000010_create_personal_access_tokens_t
+able.php:13:            $table->morphs('tokenable');
+database\migrations\2026_01_01_000010_create_personal_access_tokens_t
+able.php:14:            $table->text('name');
+database\migrations\2026_01_01_000010_create_personal_access_tokens_t
+able.php:15:            $table->string('token', 64)->unique();
+database\migrations\2026_01_01_000010_create_personal_access_tokens_t
+able.php:16:            $table->text('abilities')->nullable();
+database\migrations\2026_01_01_000010_create_personal_access_tokens_t
+able.php:17:            
+$table->timestamp('last_used_at')->nullable();
+database\migrations\2026_01_01_000010_create_personal_access_tokens_t
+able.php:18:            
+$table->timestamp('expires_at')->nullable()->index();
+database\migrations\2026_01_01_000010_create_personal_access_tokens_t
+able.php:19:            $table->timestamps();
+### 2026_02_01_000011_add_transport_mode_to_shipments_table.php
+database\migrations\2026_02_01_000011_add_transport_mode_to_shipments
+_table.php:13:            $table->string('transport_mode', 
+10)->default('SEA')->after('carrier_id')->index();
+database\migrations\2026_02_01_000011_add_transport_mode_to_shipments
+_table.php:20:            $table->dropIndex(['transport_mode']);
+database\migrations\2026_02_01_000011_add_transport_mode_to_shipments
+_table.php:21:            $table->dropColumn('transport_mode');
+### 2026_12_01_000012_widen_shipment_number_column.php
+database\migrations\2026_12_01_000012_widen_shipment_number_column.ph
+p:16:            $table->string('shipment_number', 50)->change();
+database\migrations\2026_12_01_000012_widen_shipment_number_column.ph
+p:23:            $table->string('shipment_number', 40)->change();
+### 2026_12_02_000013_create_payments_table.php
+database\migrations\2026_12_02_000013_create_payments_table.php:15:  
+      Schema::create('payments', function (Blueprint $table) {
+database\migrations\2026_12_02_000013_create_payments_table.php:16:  
+          $table->id();
+database\migrations\2026_12_02_000013_create_payments_table.php:17:  
+          $table->string('transaction_code', 30)->unique();
+database\migrations\2026_12_02_000013_create_payments_table.php:18:  
+          
+$table->foreignId('shipment_id')->constrained()->cascadeOnDelete();
+database\migrations\2026_12_02_000013_create_payments_table.php:19:  
+          
+$table->foreignId('user_id')->constrained()->cascadeOnDelete();
+database\migrations\2026_12_02_000013_create_payments_table.php:20:  
+          $table->string('method', 20)->index();      // CARD | 
+BANK_TRANSFER | QRIS
+database\migrations\2026_12_02_000013_create_payments_table.php:21:  
+          $table->decimal('amount', 16, 2);
+database\migrations\2026_12_02_000013_create_payments_table.php:22:  
+          $table->string('status', 10)->default('PENDING')->index(); 
+// SUCCESS | PENDING | FAILED
+database\migrations\2026_12_02_000013_create_payments_table.php:23:  
+          $table->string('card_brand', 20)->nullable();
+database\migrations\2026_12_02_000013_create_payments_table.php:24:  
+          $table->string('card_last4', 4)->nullable();
+database\migrations\2026_12_02_000013_create_payments_table.php:25:  
+          $table->string('card_holder', 100)->nullable();
+database\migrations\2026_12_02_000013_create_payments_table.php:26:  
+          $table->string('card_expiry', 5)->nullable();
+database\migrations\2026_12_02_000013_create_payments_table.php:27:  
+          $table->string('bank_name', 30)->nullable();
+database\migrations\2026_12_02_000013_create_payments_table.php:28:  
+          $table->string('va_number', 30)->nullable();
+database\migrations\2026_12_02_000013_create_payments_table.php:29:  
+          $table->string('qris_ref', 40)->nullable();
+database\migrations\2026_12_02_000013_create_payments_table.php:30:  
+          $table->string('failure_reason')->nullable();
+database\migrations\2026_12_02_000013_create_payments_table.php:31:  
+          $table->timestamp('expires_at')->nullable();
+database\migrations\2026_12_02_000013_create_payments_table.php:32:  
+          $table->timestamp('paid_at')->nullable();
+database\migrations\2026_12_02_000013_create_payments_table.php:33:  
+          $table->timestamps();
+
+
