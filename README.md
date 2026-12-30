@@ -198,7 +198,7 @@ Detailed results are available in [docs/TEST_EVIDENCE.md](docs/TEST_EVIDENCE.md)
 CargoTrace is deployed using Railway.
 
 **Live Application:**  
-<https://cargotrace-production-91013eb6.up.railway.app>
+https://cargotrace-80vo.ethiodeploy.app
 
 Deployment configuration and instructions are documented in [docs/DEPLOY.md](docs/DEPLOY.md).
 
